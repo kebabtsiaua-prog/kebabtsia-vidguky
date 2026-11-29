@@ -245,36 +245,49 @@ export async function remindTake(today: string, slot: string): Promise<Record<st
   return { ok: true, complaints, sent, no_admins: [...new Set(noAdmins)], escalated };
 }
 
-// A complaint nobody took for more than 3 days goes to Роман, naming the location and the admins who did not mark it
+// Complaints nobody took for more than 3 days go to Роман, naming the location and the admins who did not mark them
 // (owner 2026-11-29: «якщо хтось не бере в роботу це більше 3 днів пиши роману», «що такато такато локація і адмін
-// не відмітилися»; «так»). One message per complaint, with the 10:00 reminder, every day until someone takes it.
+// не відмітилися»; «так»). One message grouped by location, with the 10:00 reminder, every day until they are taken.
 async function escalateToRoman(ids: number[]): Promise<number> {
   const { data: roman } = await db.from("users").select("tg_id").eq("active", true).eq("role", "admin").ilike("name", "роман%").limit(1);
   const to = roman?.[0]?.tg_id;
   if (!to) return 0;
-  let sent = 0;
+  const byLoc = new Map<number, string[]>();
+  let n = 0;
   for (const id of ids) {
     const c = await loadComp(id);
     if (!c) continue;
     const days = Math.floor((Date.now() - Date.parse(c.created_at)) / 86400000);
     if (days <= 3) continue;
-    const { data: loc } = await db.from("locations").select("name").eq("id", c.location_id).single();
-    const { data: la } = await db.from("user_locations").select("tg_id").eq("location_id", c.location_id);
+    n++;
+    const day = new Date(c.created_at).toLocaleDateString("uk-UA", { timeZone: "Europe/Kyiv", day: "2-digit", month: "2-digit" });
+    const t = c.text.replace(/\s+/g, " ").trim();
+    const line = `• #${c.id} ${esc(c.channel)}${c.rating ? ` ${c.rating}★` : ""}, ${day} (${days} дн.): «${esc(t.length > 70 ? t.slice(0, 70) + "…" : t)}»`;
+    byLoc.set(c.location_id, [...(byLoc.get(c.location_id) ?? []), line]);
+  }
+  if (!n) return 0;
+  const blocks: string[] = [];
+  for (const [locId, lines] of byLoc) {
+    const { data: loc } = await db.from("locations").select("name").eq("id", locId).single();
+    const { data: la } = await db.from("user_locations").select("tg_id").eq("location_id", locId);
     const tgIds = [...new Set((la ?? []).map((r) => r.tg_id))];
     const { data: admins } = tgIds.length
       ? await db.from("users").select("name").in("tg_id", tgIds).eq("active", true).eq("role", "loc_admin")
       : { data: [] };
     const names = (admins ?? []).map((a) => a.name).filter(Boolean);
-    const day = new Date(c.created_at).toLocaleDateString("uk-UA", { timeZone: "Europe/Kyiv", day: "2-digit", month: "2-digit" });
-    const text = [
-      `🚨 <b>Скаргу не взяли в роботу вже ${days} дн.</b>`,
-      "",
-      `📍 <b>Точка:</b> ${esc(loc?.name ?? "")}`,
-      `👤 <b>Не відмітилися:</b> ${names.length ? esc(names.join(", ")) : "адміна немає"}`,
-      `💬 ${esc(c.channel)}${c.rating ? `, ${c.rating}★` : ""}, ${day}:`,
-      `<blockquote>${esc(c.text)}</blockquote>`,
-    ].join("\n");
-    const r = await tg("sendMessage", { chat_id: to, parse_mode: "HTML", text, reply_markup: alertKb(c, false) }).catch(console.error);
+    blocks.push([`📍 <b>${esc(loc?.name ?? "")}</b>`, `👤 Не відмітилися: ${names.length ? esc(names.join(", ")) : "адміна немає"}`, ...lines].join("\n"));
+  }
+  // Telegram takes up to 4096 characters per message, so a long list goes in several parts.
+  const parts: string[] = [];
+  let cur = `🚨 <b>Скарги без «беру в роботу» понад 3 дні: ${n}</b>\n`;
+  for (const line of blocks.join("\n\n").split("\n")) {
+    if (cur.length + line.length + 1 > 3900) { parts.push(cur); cur = line; } else cur += "\n" + line;
+  }
+  parts.push(cur);
+  let sent = 0;
+  for (const [i, text] of parts.entries()) {
+    const kb = i === parts.length - 1 ? { inline_keyboard: [[{ text: "Відкрити чергу", web_app: { url: tabUrl("queue") } }]] } : undefined;
+    const r = await tg("sendMessage", { chat_id: to, parse_mode: "HTML", text, reply_markup: kb }).catch(console.error);
     if (r?.ok) sent++;
   }
   return sent;
