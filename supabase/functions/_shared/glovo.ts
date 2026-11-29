@@ -241,7 +241,43 @@ export async function remindTake(today: string, slot: string): Promise<Record<st
       await db.from("complaint_alerts").upsert({ complaint_id: c.id, chat_id: to, message_id: r.result.message_id });
     }
   }
-  return { ok: true, complaints, sent, no_admins: [...new Set(noAdmins)] };
+  const escalated = slot === "10" ? await escalateToRoman((data ?? []).map((r) => r.id)) : 0;
+  return { ok: true, complaints, sent, no_admins: [...new Set(noAdmins)], escalated };
+}
+
+// A complaint nobody took for more than 3 days goes to Роман, naming the location and the admins who did not mark it
+// (owner 2026-11-29: «якщо хтось не бере в роботу це більше 3 днів пиши роману», «що такато такато локація і адмін
+// не відмітилися»; «так»). One message per complaint, with the 10:00 reminder, every day until someone takes it.
+async function escalateToRoman(ids: number[]): Promise<number> {
+  const { data: roman } = await db.from("users").select("tg_id").eq("active", true).eq("role", "admin").ilike("name", "роман%").limit(1);
+  const to = roman?.[0]?.tg_id;
+  if (!to) return 0;
+  let sent = 0;
+  for (const id of ids) {
+    const c = await loadComp(id);
+    if (!c) continue;
+    const days = Math.floor((Date.now() - Date.parse(c.created_at)) / 86400000);
+    if (days <= 3) continue;
+    const { data: loc } = await db.from("locations").select("name").eq("id", c.location_id).single();
+    const { data: la } = await db.from("user_locations").select("tg_id").eq("location_id", c.location_id);
+    const tgIds = [...new Set((la ?? []).map((r) => r.tg_id))];
+    const { data: admins } = tgIds.length
+      ? await db.from("users").select("name").in("tg_id", tgIds).eq("active", true).eq("role", "loc_admin")
+      : { data: [] };
+    const names = (admins ?? []).map((a) => a.name).filter(Boolean);
+    const day = new Date(c.created_at).toLocaleDateString("uk-UA", { timeZone: "Europe/Kyiv", day: "2-digit", month: "2-digit" });
+    const text = [
+      `🚨 <b>Скаргу не взяли в роботу вже ${days} дн.</b>`,
+      "",
+      `📍 <b>Точка:</b> ${esc(loc?.name ?? "")}`,
+      `👤 <b>Не відмітилися:</b> ${names.length ? esc(names.join(", ")) : "адміна немає"}`,
+      `💬 ${esc(c.channel)}${c.rating ? `, ${c.rating}★` : ""}, ${day}:`,
+      `<blockquote>${esc(c.text)}</blockquote>`,
+    ].join("\n");
+    const r = await tg("sendMessage", { chat_id: to, parse_mode: "HTML", text, reply_markup: alertKb(c, false) }).catch(console.error);
+    if (r?.ok) sent++;
+  }
+  return sent;
 }
 
 export async function takeButtonFor(id: number) {
