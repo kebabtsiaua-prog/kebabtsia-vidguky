@@ -579,6 +579,33 @@ const ANNOUNCE: Record<string, { who: RegExp; roles?: string[]; set?: string; te
     ].join("\n"),
   },
 };
+// GET ?feedback_invite=1 (owner 2026-12-01): one message to everyone with access — write your remarks with the button,
+// with the two remarks we have just fixed as examples. Once per person (bot_announcements feedback-invite-<tg_id>); not to the owner.
+const FEEDBACK_INVITE = [
+  "💬 <b>Маєте зауваження до апки «Відгуки»? Пишіть!</b>",
+  "",
+  "Ми читаємо кожне і виправляємо. Наприклад, цього тижня:",
+  "• адмін точки не міг записати рішення до скарги з оцінок у додатку: тепер може;",
+  "• адміну приходили сповіщення з точки, яка вже закрита: прибрали.",
+  "",
+  `Натисніть кнопку «${FEEDBACK_BTN}» внизу чату і напишіть одним повідомленням, що незручно, що змінити чи додати. Можна прикласти скриншот.`,
+].join("\n");
+async function sendFeedbackInvite(): Promise<Record<string, unknown>> {
+  const owner = await ownerId();
+  const { data: users } = await db.from("users").select("tg_id").eq("active", true);
+  let sent = 0, skipped = 0, failed = 0;
+  for (const u of users ?? []) {
+    if (u.tg_id === owner) continue;
+    const key = `feedback-invite-${u.tg_id}`;
+    const { data: done } = await db.from("bot_announcements").select("key").eq("key", key).maybeSingle();
+    if (done) { skipped++; continue; }
+    const r = await tg("sendMessage", { chat_id: u.tg_id, parse_mode: "HTML", text: FEEDBACK_INVITE, reply_markup: FEEDBACK_KB }).catch(() => null);
+    if (!r?.ok) { failed++; continue; }
+    await db.from("bot_announcements").insert({ key, info: { message_id: r.result?.message_id } });
+    sent++;
+  }
+  return { ok: true, sent, skipped, failed };
+}
 async function announce(key: string): Promise<Record<string, unknown>> {
   const a = ANNOUNCE[key];
   if (!a) return { ok: false, reason: "unknown key" };
@@ -743,6 +770,7 @@ Deno.serve(async (req) => {
       }
       if (new URL(req.url).searchParams.has("report")) return Response.json({ ok: true, reported: await morningReport(kyivToday()) });
       if (new URL(req.url).searchParams.has("google_howto")) return Response.json(await sendGoogleHowto());
+      if (new URL(req.url).searchParams.has("feedback_invite")) return Response.json(await sendFeedbackInvite());
       if (new URL(req.url).searchParams.has("google_pick")) {
         const { count } = await db.from("google_reviews").select("key", { count: "exact", head: true }).is("reply", null)
           .gt("published_at", new Date(Date.now() - 7 * 86400000).toISOString());
