@@ -1,10 +1,9 @@
 # Morning digest in Telegram for the people who get rating alerts: complaints waiting longer than a day and Google drops.
-# 07:00 UTC = 09:00 in Kyiv in winter (10:00 in summer).
+# It runs every day at 10:00 Kyiv from the database (pg_cron job digest-10, migration 20261201150000), because GitHub
+# ran this schedule 9–13 hours late. This workflow stays for a manual run only; the digest goes out once a day anyway.
 name: Ранкова зведенка
 
 on:
-  schedule:
-    - cron: "0 7 * * *"
   workflow_dispatch:
 
 jobs:
