@@ -632,6 +632,9 @@ function setWindow(mk){MK=[];for(var i=5;i>=0;i--)MK.push(shiftMk(mk,-i));MNOM=M
 function isStaff(){return ME&&(ME.user.role==="admin"||ME.user.role==="comms")}
 function isAdmin(){return ME&&ME.user.role==="admin"}
 function isLocAdmin(){return ME&&ME.user.role==="loc_admin"}
+// who may write the solution on a complaint: staff everywhere; a location admin on app-rating complaints of their own points
+// (they see only their own points; Оля 2026-11-23: «Адмін не може додавати коментарі до відгуків які прийшли з додатку»)
+function canSolve(r){return isStaff()||(isLocAdmin()&&r.ch==="Оцінки в додатку")}
 // A location admin with one location gets that location's page; with several, a list of their locations.
 function oneLoc(){return isLocAdmin()&&LOCS.length===1}
 var PHONE=window.matchMedia("(max-width:760px)");
@@ -1021,7 +1024,7 @@ function busy(btn,on){if(!btn)return;btn.disabled=on;if(on){btn.dataset.t=btn.in
 function openItem(idn){
   var r=items.filter(function(x){return x.id===idn})[0];if(!r)return;
   var ctx=S.ctx.indexOf(idn)>=0?S.ctx.slice():[idn],pos=ctx.indexOf(idn);
-  var staff=isStaff(),st={result:r.result,who:r.who||(staff?ME.user.name:"")};
+  var staff=canSolve(r),st={result:r.result,who:r.who||(staff?ME.user.name:"")};
   var p=parts(r.loc),a=addedBy(r),open=isOpen(r),ag=age(r);
   var body='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+(open?(r.taken?'<span class="pill done">В роботі · '+esc(PEOPLE[r.takenBy]||"адмін")+'</span>':'<span class="pill '+(ag>LATE?"late":"open")+'">'+(ag?"Чекає "+ag+" "+plural(ag,"день","дні","днів"):"Нова, чекає рішення")+'</span>'):'<span class="pill done">Вирішено'+(r.who?" · "+esc(r.who):"")+'</span>')+
     '<span class="byw'+(a.auto?" auto":"")+'" style="margin-left:auto"><span class="ava">'+(a.auto?I("spark"):esc(initials(a.name)))+'</span>Додав(ла): '+esc(a.name)+'</span></div>';

@@ -402,7 +402,12 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
     }
 
     case "save": {
-      must(isStaff(u), "Рішення записують комунікаційники");
+      if (!isStaff(u)) {
+        // a location admin may write the solution on app-rating complaints of their own points (Оля 2026-11-23)
+        const { data: c } = await db.from("complaints").select("location_id,channel").eq("id", p.id).maybeSingle();
+        must(u.role === "loc_admin" && c?.channel === "Оцінки в додатку" && (ownLocations(u) ?? []).includes(c.location_id),
+          "Рішення записують комунікаційники");
+      }
       const solution = String(p.solution ?? "").trim();
       must(solution && RESULTS.includes(p.result), "Запишіть рішення і виберіть результат");
       const { data, error } = await db.from("complaints").update({
