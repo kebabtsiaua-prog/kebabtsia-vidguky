@@ -1170,19 +1170,26 @@ var PDFLIB=null;
 function loadScript(src){return new Promise(function(ok,no){var s=document.createElement("script");s.charset="utf-8";s.src=src;s.onload=ok;s.onerror=function(){no(new Error("Не вдалося завантажити "+src))};document.head.appendChild(s)})}
 function fontB64(url){return fetch(url).then(function(r){if(!r.ok)throw new Error("Не вдалося завантажити шрифт");return r.arrayBuffer()}).then(function(b){var u=new Uint8Array(b),s="",i;for(i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)})}
 function pdfLib(){
-  if(!PDFLIB)PDFLIB=Promise.all([loadScript("vendor/pdfmake.min.js?v=0.2.10"),loadScript("report-pdf.js?v=2"),fontB64("fonts/Manrope-400.ttf"),fontB64("fonts/Manrope-700.ttf"),fontB64("fonts/NotoEmoji.ttf")]).then(function(x){
-    var vfs={"Manrope-400.ttf":x[2],"Manrope-700.ttf":x[3],"NotoEmoji.ttf":x[4]};
-    var fonts={Manrope:{normal:"Manrope-400.ttf",bold:"Manrope-700.ttf",italics:"Manrope-400.ttf",bolditalics:"Manrope-700.ttf"},Emoji:{normal:"NotoEmoji.ttf",bold:"NotoEmoji.ttf",italics:"NotoEmoji.ttf",bolditalics:"NotoEmoji.ttf"}};
-    return {vfs:vfs,fonts:fonts};
+  if(!PDFLIB)PDFLIB=Promise.all([loadScript("vendor/pdfmake.min.js?v=0.2.10"),loadScript("report-pdf.js?v=3"),fontB64("fonts/Unbounded-300.ttf"),fontB64("fonts/Unbounded-500.ttf"),fontB64("fonts/Unbounded-700.ttf"),fontB64("fonts/NotoEmoji.ttf"),fontB64("img/logo-report.png")]).then(function(x){
+    var vfs={"U300.ttf":x[2],"U500.ttf":x[3],"U700.ttf":x[4],"NotoEmoji.ttf":x[5]};
+    var f=function(n,b){return {normal:n,bold:b,italics:n,bolditalics:b}};
+    // Brand style: Unbounded light for text, medium for bold, heavy («UnbH») for headings and big numbers.
+    return {vfs:vfs,fonts:{Unbounded:f("U300.ttf","U500.ttf"),UnbH:f("U700.ttf","U700.ttf"),Emoji:f("NotoEmoji.ttf","NotoEmoji.ttf")},logo:"data:image/png;base64,"+x[6]};
   }).catch(function(e){PDFLIB=null;throw e});
   return PDFLIB;
 }
+// The report: data → the AI reads the month's numbers and writes the conclusions → PDF → the bot sends it.
+// If the AI does not answer, the report goes out with its own rule-based conclusions.
 function sendExport(btn){
-  if(btn)busy(btn,true);toast("Готую PDF, це займе кілька секунд…");
+  if(btn)busy(btn,true);toast("Збираю відгуки за місяць…");
   var month=S.mk;
   Promise.all([pdfLib(),api("report_data",{month:month})]).then(function(x){
     var lib=x[0],d=x[1];
-    return new Promise(function(ok,no){try{window.pdfMake.createPdf(window.buildReport(d),null,lib.fonts,lib.vfs).getBase64(ok)}catch(e){no(e)}}).then(function(b64){
+    toast("Аналізую місяць і пишу висновки, до хвилини…");
+    return api("report_ai",{month:month,facts:window.reportFacts(d)}).then(function(r){return r&&r.ai},function(){return null}).then(function(ai){
+      toast("Складаю PDF…");
+      return new Promise(function(ok,no){try{window.pdfMake.createPdf(window.buildReport(d,ai,lib.logo),null,lib.fonts,lib.vfs).getBase64(ok)}catch(e){no(e)}});
+    }).then(function(b64){
       var feeds=["Оцінки в додатку","Google","Glovo","Bolt"],n=d.app.length+d.g.length+d.bolt.length+d.glovo_n.reduce(function(s,r){return s+r.n},0)+d.c.filter(function(c){return feeds.indexOf(c.ch)<0}).length;
       return api("report_send",{month:month,pdf:b64,caption:"Відгуки за "+MNOM[5]+" "+month.slice(0,4)+": "+String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" відгуків і оцінок з усіх джерел, "+d.c.length+" скарг."});
     });

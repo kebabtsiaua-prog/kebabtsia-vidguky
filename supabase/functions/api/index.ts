@@ -2,7 +2,7 @@
 import { syncSheet } from "../_shared/sheet.ts";
 import { findDuplicate, googleMatch } from "../_shared/dedupe.ts";
 import * as XLSX from "npm:xlsx@0.18.5";
-import { parseComplaint } from "../_shared/ai.ts";
+import { parseComplaint, reportAnalysis } from "../_shared/ai.ts";
 import {
   activeLocations, APP_URL, bootstrapAdmin, channelsFor, CHANNELS, db, esc, getUser, keywordTopics, kyivToday, newCode, ownLocations, redeemCode,
   RESULTS, ROLES, savePhotos, telegramUser, tg, TOPICS, type User,
@@ -501,6 +501,12 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
       return { ok: true };
     case "report_data":
       return await reportData(u, String(p.month ?? ""));
+    case "report_ai": {
+      // The client builds the month's numbers from report_data; the AI writes the conclusions from them.
+      const facts = p.facts;
+      must(facts && typeof facts === "object" && JSON.stringify(facts).length < 200_000, "Немає даних для аналізу");
+      return { ai: await reportAnalysis(facts) };
+    }
     case "report_send":
       await reportSend(u, String(p.month ?? ""), p.pdf, String(p.caption ?? ""));
       return { ok: true };

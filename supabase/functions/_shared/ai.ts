@@ -191,3 +191,92 @@ export function b64(bytes: Uint8Array): string {
   for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   return btoa(s);
 }
+
+// The monthly PDF report: the AI reads the month's numbers and writes the conclusions, right before the file is built.
+// null when there is no key or the call fails — the report then uses its own rule-based conclusions.
+export type ReportAnalysis = {
+  headline: string;
+  findings: { title: string; text: string }[];
+  actions: { task: string; who: string; when: string }[];
+  notes: { sources: string; topics: string; points: string; praise: string };
+};
+
+const REPORT_SCHEMA = {
+  type: "object",
+  properties: {
+    headline: { type: "string", description: "2–3 sentences: the main thing about the month" },
+    findings: {
+      type: "array",
+      description: "4–5 findings, most important first",
+      items: {
+        type: "object",
+        properties: { title: { type: "string", description: "2–4 words" }, text: { type: "string", description: "1–3 short sentences with numbers" } },
+        required: ["title", "text"],
+        additionalProperties: false,
+      },
+    },
+    actions: {
+      type: "array",
+      description: "4–5 concrete tasks",
+      items: {
+        type: "object",
+        properties: {
+          task: { type: "string" },
+          who: { type: "string", description: "адміни точок, операційний відділ, маркетинг, керівництво" },
+          when: { type: "string", description: "e.g. до 5 грудня, цього тижня, грудень" },
+        },
+        required: ["task", "who", "when"],
+        additionalProperties: false,
+      },
+    },
+    notes: {
+      type: "object",
+      description: "One conclusion of 1–3 sentences under each section of the report",
+      properties: { sources: { type: "string" }, topics: { type: "string" }, points: { type: "string" }, praise: { type: "string" } },
+      required: ["sources", "topics", "points", "praise"],
+      additionalProperties: false,
+    },
+  },
+  required: ["headline", "findings", "actions", "notes"],
+  additionalProperties: false,
+};
+
+const REPORT_SYSTEM = `Ти аналітик мережі кебабних «Кебабця» (≈30 точок у Львові та західній Україні). Пишеш висновки до місячного звіту про відгуки гостей для власників і відділу маркетингу.
+Тобі дають цифри місяця: джерела, теми скарг, точки, повтори, похвали і те саме за попередній місяць.
+
+Як писати:
+- Українською, простими короткими реченнями, без канцеляриту, без англійських слів, без емодзі.
+- Кожне твердження спирається на цифру з даних. Нічого не вигадуй і не рахуй того, чого немає в даних.
+- Порівнюй з попереднім місяцем. Якщо в даних є повтори одного відгуку, скажи, наскільки вони підсилюють цифру.
+- Glovo не дає зірок, тому його середньої немає. Якщо джерело в попередньому місяці підтягувалося не повністю (Glovo автоматично з 30 жовтня 2026, Bolt з листопада 2026), познач порівняння як неповне.
+- Числа пиши з комою (4,88). Назви точок коротко, як у даних.
+- Задачі конкретні: що зробити, на яких точках, хто і до коли. Дати рахуй від дня формування звіту.
+- Не повторюй таблиці звіту, а пояснюй, що з них випливає.`;
+
+export async function reportAnalysis(facts: unknown): Promise<ReportAnalysis | null> {
+  const apiKey = Deno.env.get("ANTHROPIC_API_KEY")?.trim();
+  if (!apiKey) return null;
+  try {
+    const client = new Anthropic({ apiKey });
+    // deno-lint-ignore no-explicit-any
+    const params: any = {
+      model: "claude-opus-5-5",
+      max_tokens: 8000,
+      system: REPORT_SYSTEM,
+      messages: [{ role: "user", content: `Сьогодні ${kyivToday()}. Цифри місяця:\n${JSON.stringify(facts)}` }],
+      output_config: { effort: "medium", format: { type: "json_schema", schema: REPORT_SCHEMA } },
+      betas: ["server-side-fallback-2026-07-01"],
+      fallbacks: "default",
+    };
+    const res = await client.beta.messages.create(params);
+    if (res.stop_reason === "refusal" || res.stop_reason === "max_tokens") return null;
+    const block = res.content.find((b) => b.type === "text");
+    if (!block || block.type !== "text") return null;
+    const out = JSON.parse(block.text) as ReportAnalysis;
+    return out.headline && out.findings?.length ? out : null;
+  } catch (e) {
+    if (e instanceof Anthropic.APIError) console.error("anthropic report", e.status, e.message);
+    else console.error("report ai", e);
+    return null;
+  }
+}
