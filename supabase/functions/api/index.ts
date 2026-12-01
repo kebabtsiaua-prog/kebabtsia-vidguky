@@ -174,7 +174,7 @@ async function reportData(u: User, month: string) {
     }
   }
   const locs = (await activeLocations()).filter((l) => !own || own.includes(l.id)).map((l) => ({ id: l.id, name: l.name }));
-  const comps = await all(() => scope(db.from("complaints").select("id,location_id,channel,happened_on,text,solution,result,who,rating,external_id,taken_by,created_by,created_at,resolved_at"), u)
+  const comps = await all(() => scope(db.from("complaints").select("id,location_id,channel,happened_on,text,topics,solution,result,who,rating,external_id,taken_by,created_by,created_at,resolved_at"), u)
     .gte("happened_on", from).lt("happened_on", to), "id");
   const ids = [...new Set(comps.flatMap((c) => [c.taken_by, c.created_by]).filter(Boolean))];
   const { data: who } = ids.length ? await db.from("users").select("tg_id,name").in("tg_id", ids) : { data: [] };
@@ -184,12 +184,24 @@ async function reportData(u: User, month: string) {
     .gte("published_at", fromTs).lt("published_at", toTs), "published_at");
   const glovo = await all(() => scope(db.from("glovo_reviews").select("order_id,location_id,rated_on,text,complaint_id"), u).gte("rated_on", from).lt("rated_on", to), "order_id");
   const bolt = await all(() => scope(db.from("bolt_reviews").select("id,location_id,rated_at,rating,text,tags,complaint_id"), u).gte("rated_at", fromTs).lt("rated_at", toTs), "rated_at");
+  // Previous month and monthly figures, for «було → стало» in the report.
+  const [pFrom, pTo] = monthRange(shiftMonth(month, -1));
+  const prevC = await all(() => scope(db.from("complaints").select("id,location_id,channel,text,topics"), u).gte("happened_on", pFrom).lt("happened_on", pTo), "id");
+  const prevRated = await all(() => scope(db.from("app_ratings").select("id,location_id,rating,comment"), u).gte("rated_on", pFrom).lt("rated_on", pTo), "id");
+  const prevApp: Record<string, { l: number; n: number; s: number; t: number }> = {};
+  for (const r of prevRated) {
+    const x = prevApp[r.location_id] ??= { l: r.location_id, n: 0, s: 0, t: 0 };
+    x.n++; x.s += r.rating; if (String(r.comment ?? "").trim()) x.t++;
+  }
+  const { data: gm } = await scope(db.from("google_monthly").select("location_id,month,total,new_reviews,start_rating,end_rating"), u).in("month", [pFrom, from]);
+  const { data: ck } = await scope(db.from("checks_monthly").select("location_id,month,checks"), u).in("month", [pFrom, from]);
+  const topicsOf = (c: { text: string; topics: string[] | null }) => (c.topics?.length ? c.topics : keywordTopics(c.text ?? ""));
   const glovoN: Record<string, number> = {};
   for (const r of glovo) glovoN[r.location_id ?? 0] = (glovoN[r.location_id ?? 0] ?? 0) + 1;
   return {
     month, made: new Date().toISOString(), locs,
     c: comps.sort((a, b) => a.happened_on.localeCompare(b.happened_on) || a.id - b.id).map((c) => ({
-      id: c.id, l: c.location_id, ch: c.channel, d: c.happened_on, t: c.text, s: c.solution, r: c.result, w: c.who, st: c.rating, x: c.external_id,
+      id: c.id, l: c.location_id, ch: c.channel, d: c.happened_on, t: c.text, tp: topicsOf(c), s: c.solution, r: c.result, w: c.who, st: c.rating, x: c.external_id,
       tk: c.taken_by ? nm.get(c.taken_by) ?? null : null, by: c.created_by ? nm.get(c.created_by) ?? null : null, ca: c.created_at, ra: c.resolved_at,
     })),
     app: app.map((r) => ({ l: r.location_id, d: r.rated_on, st: r.rating, t: r.comment, x: r.external_id })),
@@ -198,6 +210,9 @@ async function reportData(u: User, month: string) {
       .map((r) => ({ l: r.location_id, d: r.rated_on, t: r.text, cid: r.complaint_id })),
     glovo_n: Object.entries(glovoN).map(([l, n]) => ({ l: Number(l) || null, n })),
     bolt: bolt.map((r) => ({ l: r.location_id, d: r.rated_at, st: r.rating, t: r.text, tg: r.tags, cid: r.complaint_id })),
+    prev: { c: prevC.map((c) => ({ l: c.location_id, ch: c.channel, tp: topicsOf(c) })), app: Object.values(prevApp) },
+    gm: (gm ?? []).map((x) => ({ l: x.location_id, m: x.month, total: x.total, nw: x.new_reviews, a: x.start_rating, b: x.end_rating })),
+    checks: (ck ?? []).map((x) => ({ l: x.location_id, m: x.month, n: x.checks })),
   };
 }
 
