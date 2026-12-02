@@ -226,7 +226,14 @@ async function reportSend(u: User, month: string, pdf: string, caption: string) 
   form.append("caption", String(caption || `Відгуки за ${month}`).slice(0, 900));
   form.append("document", new Blob([bytes], { type: "application/pdf" }), `vidguky-${month}.pdf`);
   const res = await fetch(`https://api.telegram.org/bot${Deno.env.get("TELEGRAM_BOT_TOKEN")}/sendDocument`, { method: "POST", body: form });
-  must((await res.json()).ok, "Не вдалося надіслати файл. Спершу відкрийте чат з ботом і натисніть «Старт».");
+  const sent = (await res.json()).ok === true;
+  // The same file for downloading right in the app (Telegram downloadFile needs a link), kept in the private photos bucket.
+  const path = `reports/${u.tg_id}/vidguky-${month}-${Date.now()}.pdf`;
+  let url: string | null = null;
+  const up = await db.storage.from("photos").upload(path, bytes, { contentType: "application/pdf", upsert: true });
+  if (!up.error) url = (await db.storage.from("photos").createSignedUrl(path, 3600, { download: `vidguky-${month}.pdf` })).data?.signedUrl ?? null;
+  must(sent || url, "Не вдалося надіслати файл. Спершу відкрийте чат з ботом і натисніть «Старт».");
+  return { sent, url, name: `vidguky-${month}.pdf` };
 }
 
 // All survey answers and app remarks in one Excel file, sent to the asker in Telegram (owner 2026-10-27: a clean
@@ -508,8 +515,7 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
       return { ai: await reportAnalysis(facts) };
     }
     case "report_send":
-      await reportSend(u, String(p.month ?? ""), p.pdf, String(p.caption ?? ""));
-      return { ok: true };
+      return await reportSend(u, String(p.month ?? ""), p.pdf, String(p.caption ?? ""));
 
     case "collabs": {
       const { data } = await db.from("collabs").select("*").order("happened_on", { ascending: false }).limit(200);

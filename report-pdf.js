@@ -7,7 +7,7 @@
 (function (root) {
   var C = {
     teal: "#14AFA8", tealDark: "#0B6F6B", tealSoft: "#E3F6F5", ink: "#15302F", ink2: "#4E6766", hint: "#8A9C9B",
-    line: "#DCEAE8", pink: "#FDEAF1", pinkInk: "#C8325F", good: "#0B8F7F", bad: "#D8384F", warn: "#D98A1E",
+    line: "#DCEAE8", pink: "#FDEAF1", pinkInk: "#C8325F", card: "#F4F8F7", bg2: "#E6EEEC", prevBar: "#B8C7C5", srcA: "#14AFA8", srcB: "#F2B84B", srcC: "#4C8DF0", srcD: "#8E6CE0", good: "#0B8F7F", bad: "#D8384F", warn: "#D98A1E",
     s5: "#14AFA8", s4: "#7FD3CF", s3: "#F2B84B", s2: "#F08A5D", s1: "#D8384F",
   };
   var MON = ["січень", "лютий", "березень", "квітень", "травень", "червень", "липень", "серпень", "вересень", "жовтень", "листопад", "грудень"];
@@ -132,7 +132,7 @@
   function heading(n, title, lead, newPage) { // numbered teal circle + title + teal lead sentence
     return { stack: [
       { columns: [{ width: 20, stack: [{ canvas: [{ type: "ellipse", x: 9, y: 9.5, r1: 9, r2: 9, color: C.teal }] }, { text: String(n), style: "hNum", relativePosition: { x: 0, y: -16 }, alignment: "center", width: 18 }] },
-        { width: "*", text: title, style: "h1" }], columnGap: 6 },
+        { width: "*", text: title, style: "h1", id: "s" + n }], columnGap: 6 },
       lead ? { text: rich(lead), style: "leadTeal", margin: [0, 9, 0, 0] } : ""], margin: [0, 0, 0, 16], pageBreak: newPage ? "before" : undefined };
   }
   function typo(o) { // straight and modifier apostrophes → ’ in every text of the document
@@ -140,20 +140,21 @@
     if (!o || typeof o !== "object") return;
     for (var k in o) { if (k === "image" || k === "canvas") continue; if (typeof o[k] === "string" && k === "text") o[k] = o[k].replace(/['ʼ]/g, "’"); else if (typeof o[k] === "object") typo(o[k]); }
   }
+  function sectionStart(content, from) { content[from].headlineLevel = 1; }
   function keep(content, from) { content.push({ stack: content.splice(from), unbreakable: true, margin: [0, 0, 0, 28] }); } // heading never parted from its table
   function sub(title) { return { text: title, style: "h2", margin: [0, 20, 0, 9] }; }
   function cards(items) {
     var gap = 8, w = (W - gap * (items.length - 1)) / items.length;
     return { columns: items.map(function (k) {
-      return { width: w, table: { widths: ["*"], body: [[{ stack: [{ text: k[0], style: "cardLabel" }, { text: k[1], style: "cardNum" }, { text: k[2] || " ", style: "cardNote" }], margin: [10, 10, 8, 10] }]] },
+      return { width: w, table: { widths: ["*"], body: [[{ stack: [{ text: k[0], style: "cardLabel" }, { text: k[1], style: "cardNum" }, { text: k[2] || " ", style: "cardNote" }], margin: [10, 8, 8, 8] }]] },
         layout: { hLineWidth: function () { return 0; }, vLineWidth: function () { return 0; }, fillColor: function () { return C.tealSoft; } } };
     }), columnGap: gap };
   }
-  function conclusion(text) {
+  function conclusion(text, first) { // first: right under the heading, the takeaway before the evidence
     if (!text) return "";
     return { table: { widths: [3, "*"], body: [[{ text: "", fillColor: C.teal }, { stack: [{ text: "Висновок", style: "calloutT" }, { text: rich(text), style: "body", margin: [0, 3, 0, 0] }], margin: [10, 9, 10, 9] }]] },
       layout: { hLineWidth: function () { return 0; }, vLineWidth: function () { return 0; }, paddingLeft: function () { return 0; }, paddingRight: function () { return 0; }, paddingTop: function () { return 0; }, paddingBottom: function () { return 0; }, fillColor: function (i, n, c) { return c === 0 ? C.teal : C.tealSoft; } },
-      margin: [0, 12, 0, 0], unbreakable: true };
+      margin: first ? [0, 0, 0, 14] : [0, 12, 0, 0], unbreakable: true };
   }
   function callout(title, body) {
     return { table: { widths: ["*"], body: [[{ stack: [{ text: title, style: "calloutT" }, { text: body, style: "body", margin: [0, 4, 0, 0] }], margin: [12, 10, 12, 10] }]] },
@@ -163,11 +164,75 @@
     var w = max ? Math.max(value ? 2 : 0, (value / max) * width) : 0;
     return { canvas: [{ type: "rect", x: 0, y: 0, w: width, h: 8, r: 4, color: C.tealSoft }].concat(w ? [{ type: "rect", x: 0, y: 0, w: w, h: 8, r: 4, color: C.teal }] : []), margin: [0, 3, 0, 0] };
   }
+  function pairBar(now, was, max, width) { // this month (teal) over last month (grey)
+    var a = max ? Math.max(now ? 2 : 0, (now / max) * width) : 0, b = max ? Math.max(was ? 2 : 0, (was / max) * width) : 0;
+    return { canvas: [{ type: "rect", x: 0, y: 0, w: width, h: 7, r: 3.5, color: C.bg2 }].concat(a ? [{ type: "rect", x: 0, y: 0, w: a, h: 7, r: 3.5, color: C.teal }] : [])
+      .concat(b ? [{ type: "rect", x: 0, y: 10, w: b, h: 3, r: 1.5, color: C.prevBar }] : []), margin: [0, 2, 0, 0] };
+  }
+  function legend(items) {
+    return { text: items.map(function (it, i) { return [{ text: "■ ", font: "UnbH", color: it[0] }, it[1] + (i < items.length - 1 ? "     " : "")]; }).reduce(function (a, b) { return a.concat(b); }, []), style: "tiny", margin: [0, 6, 0, 0] };
+  }
+  function statusBar(ok, work, wait, width) { // how complaints are closed: solved / in work / waiting
+    var t = ok + work + wait, x = 0, r = [];
+    [[ok, C.good], [work, C.warn], [wait, C.bad]].forEach(function (p) { if (!p[0]) return; var w = (p[0] / t) * width; r.push({ type: "rect", x: x, y: 0, w: w, h: 10, color: p[1] }); x += w; });
+    return { canvas: r.length ? r : [{ type: "rect", x: 0, y: 0, w: width, h: 10, color: C.bg2 }], margin: [0, 2, 0, 0] };
+  }
+  function shareBar(parts, width) { // 100% bar: share of all reviews by source
+    var t = parts.reduce(function (s, p) { return s + p[1]; }, 0), x = 0, r = [];
+    parts.forEach(function (p) { var w = (p[1] / t) * width; r.push({ type: "rect", x: x, y: 0, w: Math.max(w - 1.5, 0.5), h: 16, color: p[2] }); x += w; });
+    return { stack: [{ canvas: r }, { columns: parts.map(function (p) { return { width: Math.max((p[1] / t) * width, 52), stack: [{ text: p[0], style: "small", bold: true, color: C.ink }, { text: num(p[1]) + " · " + pct(p[1], t), style: "tiny" }] }; }), columnGap: 0, margin: [0, 5, 0, 0] }], margin: [0, 0, 0, 16] };
+  }
   function stack5(dist, width) {
     var tot = dist[1] + dist[2] + dist[3] + dist[4] + dist[5], x = 0, rects = [];
     if (!tot) return { text: "—", color: C.hint };
     [5, 4, 3, 2, 1].forEach(function (s) { var w = (dist[s] / tot) * width; if (w > 0) rects.push({ type: "rect", x: x, y: 0, w: w, h: 9, color: C["s" + s] }); x += w; });
     return { canvas: rects, margin: [0, 3, 0, 0] };
+  }
+  function miniStat(label, value, note, color) {
+    return { stack: [{ text: label, style: "cardLabel" }, { text: value, style: "statNum", color: color || C.ink }, { text: note || " ", style: "cardNote" }] };
+  }
+  function starRows(dist) { // 5 → 1 stars: label, bar, count
+    var tot = dist[1] + dist[2] + dist[3] + dist[4] + dist[5], max = Math.max(dist[1], dist[2], dist[3], dist[4], dist[5]);
+    return { table: { widths: [34, "*", 30], body: [5, 4, 3, 2, 1].map(function (k) {
+      var w = max ? Math.max(dist[k] ? 2 : 0, (dist[k] / max) * 120) : 0;
+      return [{ text: k + (k === 1 ? " зірка" : " зірки").replace("5 зірки", "5 зірок"), style: "small" },
+        { canvas: [{ type: "rect", x: 0, y: 0, w: 120, h: 7, r: 3.5, color: C.bg2 }].concat(w ? [{ type: "rect", x: 0, y: 0, w: w, h: 7, r: 3.5, color: C["s" + k] }] : []), margin: [0, 3, 0, 0] },
+        { text: num(dist[k]) + (tot ? "" : ""), style: "small", alignment: "right", color: C.ink }];
+    }) }, layout: { hLineWidth: function () { return 0; }, vLineWidth: function () { return 0; }, paddingLeft: function () { return 0; }, paddingRight: function () { return 0; }, paddingTop: function () { return 1; }, paddingBottom: function () { return 1; } } };
+  }
+  function listLines(title, items, empty) {
+    return { stack: [{ text: title, style: "cardLabel", margin: [0, 0, 0, 4] }].concat(items.length ? items.map(function (it) {
+      return { columns: [{ text: it[0], style: "small", color: C.ink }, { width: 24, text: String(it[1]), style: "small", bold: true, color: C.ink, alignment: "right" }], margin: [0, 0, 0, 2.5] };
+    }) : [{ text: empty, style: "small", color: C.hint }]) };
+  }
+  function sourceBlock(F, s) {
+    var list = F.cs.filter(function (c) { return c.ch === s.name; }), was = F.chPrev[s.name];
+    var tps = top(count(list, function (c) { return c.tp && c.tp.length ? c.tp : null; }), 4);
+    var pts = top(count(list, function (c) { return c.l; }), 4).map(function (x) { return [F.tiny(+x[0]), x[1]]; });
+    var ex = list.filter(function (c) { var n = clean(c.t).length; return n > 40 && n < 170; }).slice(-1)[0];
+    var dC = delta(s.comp, was, true);
+    var head = { columns: [{ text: s.name, style: "h2" }, { width: "auto", text: s.noStars ? "не ставить зірок" : "", style: "small", color: C.hint, margin: [0, 2, 0, 0] }], margin: [0, 0, 0, 6] };
+    var stats = { columns: [
+      miniStat("Відгуків", num(s.total), num(s.text) + " з текстом"),
+      miniStat("Середня", s.noStars ? "—" : dec(s.avg), s.noStars ? "лише текст" : pct(s.low, s.total) + " на 1–3 зірки"),
+      miniStat("Скарг", String(s.comp), was != null ? [dC || "", { text: "  у " + F.prevLoc + " " + was, color: C.ink2 }] : " "),
+      miniStat("Вирішено", s.comp ? pct(s.ok, s.comp) : "—", s.ok + " з " + s.comp, !s.comp ? C.hint : s.ok / s.comp >= 0.5 ? C.good : C.bad),
+    ], columnGap: 10, margin: [0, 0, 0, 10] };
+    var cols = { columns: [
+      { width: 190, stack: s.noStars ? [{ text: "Оцінки", style: "cardLabel", margin: [0, 0, 0, 4] }, { text: "Glovo не передає зірок, тому скаргою вважаємо відгук з негативним текстом.", style: "small" }]
+        : [{ text: "Оцінки", style: "cardLabel", margin: [0, 0, 0, 4] }, starRows(s.dist)] },
+      { width: "*", stack: [listLines("Про що скарги", tps, "скарг немає")] },
+      { width: "*", stack: [listLines("Де найбільше скарг", pts, "скарг немає")] },
+    ], columnGap: 18 };
+    var body = [head, stats, cols];
+    if (ex) body.push({ text: [{ text: "Приклад скарги, " + F.tiny(ex.l) + ", " + day(ex.d) + ":  ", bold: true, color: C.ink2 }].concat(rich("«" + clean(ex.t) + "»")), style: "small", margin: [0, 9, 0, 0] });
+    return { table: { widths: ["*"], body: [[{ stack: body, margin: [14, 10, 14, 10] }]] },
+      layout: { hLineWidth: function () { return 0; }, vLineWidth: function () { return 0; }, fillColor: function () { return C.card; } }, margin: [0, 0, 0, 10], unbreakable: true };
+  }
+  function sourceManual(F, man) {
+    return { table: { widths: ["*"], body: [[{ stack: [{ text: "Instagram, Telegram та інші, що вносять вручну", style: "h2", margin: [0, 0, 0, 6] },
+      { text: man.map(function (s) { return s.name + ": " + sk(s.comp) + ", вирішено " + s.ok; }).join(" · ") + ". Тут рахуються лише скарги, які хтось вніс в апку, а не всі відгуки.", style: "small" }], margin: [14, 12, 14, 12] }]] },
+      layout: { hLineWidth: function () { return 0; }, vLineWidth: function () { return 0; }, fillColor: function () { return C.card; } }, margin: [0, 0, 0, 10], unbreakable: true };
   }
   function status(c) { return c.r ? { text: "вирішено", color: C.good } : c.tk ? { text: "в роботі", color: C.warn } : { text: "чекає", color: C.bad }; }
 
@@ -203,6 +268,10 @@
     content.push({ text: "Відгуки за", style: "cover", margin: [0, 16, 0, 0] });
     content.push({ text: F.monthName, style: "cover", color: C.teal });
     content.push({ text: "Місячний звіт-аналіз по всіх джерелах: додаток, Google, Glovo, Bolt, Instagram, Telegram. Що змінилося за місяць, на що скаржаться гості, які точки потребують уваги і що зробити.", style: "coverLead", margin: [0, 14, 70, 0] });
+    var guide = [["СЕО", "головне за місяць і що зробити", "s1"], ["Операційний директор", "джерела, теми скарг, рейтинг точок", "s2"], ["Адміни точок", "скарги своєї точки, з рішеннями", "s6"]];
+    content.push({ margin: [0, 26, 70, 0], table: { widths: [120, "*", 40], body: guide.map(function (g) {
+      return [{ text: g[0], style: "bodyB" }, { text: g[1], style: "small" }, { text: [{ text: "с. ", color: C.hint }, { text: "", pageReference: g[2], color: C.tealDark, bold: true }], style: "small", alignment: "right" }]; }) },
+      layout: { hLineWidth: function (i) { return i ? 0.6 : 0; }, vLineWidth: function () { return 0; }, hLineColor: function () { return C.line; }, paddingLeft: function () { return 0; }, paddingRight: function () { return 0; }, paddingTop: function () { return 6; }, paddingBottom: function () { return 6; } } });
     content.push({ absolutePosition: { x: MX, y: 676 }, table: { widths: [W], body: [[{ columns: [
       { stack: [{ text: num(F.totalReviews), style: "bandNum" }, { text: "відгуків і оцінок з усіх джерел, " + num(F.totalText) + " з текстом", style: "bandNote" }] },
       { stack: [{ text: sk(cs.length), style: "bandNum" }, { text: (dC ? dC.text + " до " + F.prevGen + ", " : "") + "вирішено " + pct(F.solvedN, cs.length), style: "bandNote" }] },
@@ -220,15 +289,18 @@
       ["Оцінка в додатку", dec(F.appAvg), vs(dA, dec(F.appPrevAvg))],
     ]));
     content.push(sub("Що показав місяць"));
-    content.push({ table: { headerRows: 1, widths: [112, "*"], body: [[th("Що"), th("Деталі")]].concat(A.findings.slice(0, 6).map(function (f) { return [{ text: f.title, style: "bodyB" }, { text: rich(f.text), style: "body" }]; })) }, layout: tableLayout(4.5) });
+    content.push({ table: { headerRows: 1, widths: [112, "*"], body: [[th("Що"), th("Деталі")]].concat(A.findings.slice(0, 6).map(function (f) { return [{ text: f.title, style: "bodyB" }, { text: rich(f.text), style: "body" }]; })) }, layout: tableLayout(3.5) });
     if (A.actions && A.actions.length) {
-      content.push(sub("Що зробити"));
-      content.push({ table: { headerRows: 1, widths: ["*", 96, 80], body: [[th("Задача"), th("Хто"), th("До коли")]].concat(A.actions.slice(0, 5).map(function (a) { return [{ text: rich(a.task), style: "body" }, { text: a.who, style: "small" }, { text: a.when, style: "small" }]; })) }, layout: tableLayout(4.5) });
+      var kA = content.length; content.push(sub("Що зробити"));
+      content.push({ table: { headerRows: 1, widths: ["*", 96, 80], body: [[th("Задача"), th("Хто"), th("До коли")]].concat(A.actions.slice(0, 5).map(function (a) { return [{ text: rich(a.task), style: "body" }, { text: a.who, style: "small" }, { text: a.when, style: "small" }]; })) }, layout: tableLayout(3.5) });
+      keep(content, kA);
     }
 
     // ================= 2. Джерела =================
     var k0 = content.length;
-    content.push(heading(2, "Звідки відгуки і скарги", "Скарга — це негативний відгук, який пішов адмінам точки на рішення. Решта відгуків теж порахована нижче."));
+    content.push(heading(2, "Відгуки по джерелах", "Усі відгуки й оцінки за місяць з кожного джерела. Скарга — це негативний відгук, який пішов адмінам точки на рішення."));
+    content.push(conclusion(N.sources, true));
+    content.push(shareBar(F.SRC.filter(function (s) { return !s.manual && s.total; }).map(function (s, i) { return [s.name.replace("Оцінки в додатку", "Додаток"), s.total, [C.srcA, C.srcB, C.srcC, C.srcD][i % 4]]; }).sort(function (a, b) { return b[1] - a[1]; }), W));
     var sb = [[th("Джерело"), th("Відгуків", 1), th("З текстом", 1), th("Середня", 1), th("Оцінки 5 → 1"), th("Скарг", 1), th("У " + F.prevLoc, 1), th("Вирішено", 1)]];
     F.SRC.forEach(function (s) {
       var flat = s.noStars || s.manual, was = F.chPrev[s.name];
@@ -241,50 +313,69 @@
     sb.push([td("Разом", 0, { bold: true }), td(num(F.totalReviews), 1, { bold: true }), td(num(F.totalText), 1, { bold: true }), "", "", td(String(cs.length), 1, { bold: true }),
       td([{ text: String(F.prev.c.length), color: C.hint }, "  ", delta(cs.length, F.prev.c.length, true) || ""], 1), td(pct(F.solvedN, cs.length), 1, { bold: true })]);
     content.push({ table: { headerRows: 1, widths: ["*", 44, 46, 40, 88, 30, 52, 46], body: sb, dontBreakRows: true }, layout: tableLayout(6) });
-    content.push({ text: [{ text: "Оцінки 5 → 1: ", bold: true, color: C.ink }, { text: "■ ", color: C.s5 }, "5  ", { text: "■ ", color: C.s4 }, "4  ", { text: "■ ", color: C.s3 }, "3  ", { text: "■ ", color: C.s2 }, "2  ", { text: "■ ", color: C.s1 }, "1 зірка"], style: "tiny", margin: [0, 6, 0, 0] });
-    content.push(conclusion(N.sources));
-    keep(content, k0);
+    content.push({ text: [{ text: "Оцінки 5 → 1: ", bold: true, color: C.ink }, { text: "■ ", font: "UnbH", color: C.s5 }, "5  ", { text: "■ ", font: "UnbH", color: C.s4 }, "4  ", { text: "■ ", font: "UnbH", color: C.s3 }, "3  ", { text: "■ ", font: "UnbH", color: C.s2 }, "2  ", { text: "■ ", font: "UnbH", color: C.s1 }, "1 зірка"], style: "tiny", margin: [0, 6, 0, 0] });
+    var kS = content.length;
+    content.push(sub("Як закриваємо скарги з кожного джерела"));
+    var stRows = F.SRC.filter(function (s) { return s.comp; }).map(function (s) {
+      var l = cs.filter(function (c) { return c.ch === s.name; }), ok = l.filter(function (c) { return c.r; }).length, work = l.filter(function (c) { return !c.r && c.tk; }).length, wait = l.length - ok - work;
+      return [{ text: s.name.replace("Оцінки в додатку", "Додаток"), style: "bodyB" }, statusBar(ok, work, wait, 196), td(String(l.length), 1, { style: "num" }),
+        td([{ text: String(ok), color: C.good, bold: true }, { text: " · ", color: C.hint }, { text: String(work), color: C.warn, bold: true }, { text: " · ", color: C.hint }, { text: String(wait), color: C.bad, bold: true }], 1)];
+    });
+    var wTot = F.open.length - F.takenN;
+    stRows.push([{ text: "Разом", style: "bodyB" }, statusBar(F.solvedN, F.takenN, wTot, 196), td(String(cs.length), 1, { style: "num" }),
+      td([{ text: String(F.solvedN), color: C.good, bold: true }, { text: " · ", color: C.hint }, { text: String(F.takenN), color: C.warn, bold: true }, { text: " · ", color: C.hint }, { text: String(wTot), color: C.bad, bold: true }], 1)]);
+    content.push({ table: { headerRows: 1, widths: [90, 206, 36, "*"], body: [[th("Джерело"), th("Статус скарг"), th("Скарг", 1), th("Вирішено · в роботі · чекає", 1)]].concat(stRows) }, layout: tableLayout(3) });
+    content.push(legend([[C.good, "вирішено"], [C.warn, "взяли в роботу"], [C.bad, "ніхто не взяв"]]));
+    keep(content, kS);
 
     // ================= 3. Теми =================
+    // ----- кожне джерело окремо (Роман: «всі відгуки за місяць в розрізі кожного джерела») -----
+    content.push(sub("Кожне джерело окремо"));
+    content[content.length - 1].margin = [0, 6, 0, 9];
+    F.SRC.filter(function (s) { return !s.manual; }).forEach(function (s, i) { content.push(sourceBlock(F, s)); if (i === 0) keep(content, content.length - 2); });
+    var man = F.SRC.filter(function (s) { return s.manual; });
+    if (man.length) content.push(sourceManual(F, man));
+
     k0 = content.length;
     content.push(heading(3, "На що скаржаться гості", "Одна скарга може мати кілька тем." + (F.noTopic ? " Ще " + sk(F.noTopic) + " без чіткої теми." : "")));
+    content.push(conclusion(N.topics, true));
     var pTop = top(F.topicPrev), maxT = Math.max(F.topics.length ? F.topics[0][1] : 0, pTop.length ? pTop[0][1] : 0);
     var tb = [[th("Тема"), th(cap(MON[mi])), th("", 1), th(cap(prevMon), 1), th("Де найбільше")]];
     F.topics.forEach(function (x) {
       var wh = top(count(cs.filter(function (c) { return (c.tp || []).indexOf(x[0]) >= 0; }), function (c) { return c.l; }), 2), was = F.topicPrev[x[0]] || 0;
-      tb.push([{ text: x[0], style: "bodyB" }, hbar(x[1], maxT, 118), td(String(x[1]), 1, { style: "num" }), td([{ text: String(was), color: C.hint }, "  ", delta(x[1], was, true) || ""], 1),
+      tb.push([{ text: x[0], style: "bodyB" }, pairBar(x[1], was, maxT, 118), td(String(x[1]), 1, { style: "num" }), td([{ text: String(was), color: C.hint }, "  ", delta(x[1], was, true) || ""], 1),
         { text: wh.map(function (w) { return F.tiny(+w[0]) + " " + w[1]; }).join(" · "), style: "small" }]);
     });
     content.push({ table: { headerRows: 1, widths: [100, 124, 22, 56, "*"], body: tb }, layout: tableLayout(5) });
-    content.push(conclusion(N.topics));
-    keep(content, k0);
+    content.push(legend([[C.teal, cap(MON[mi])], [C.prevBar, cap(prevMon)]]));
+    sectionStart(content, k0);
 
     // ================= 4. Точки =================
     k0 = content.length;
-    content.push(heading(4, "Рейтинг точок", "Зверху точки з найбільшою кількістю скарг. «/1000 ч.» — скарг на 1000 чеків, чесно порівнює великі й малі точки: червоним — удвічі більше за середнє (" + dec(F.rateNow, 1) + ")."));
+    content.push(heading(4, "Рейтинг точок", "Зверху точки з найбільшою кількістю скарг. «/1000 ч.» — скарг на 1000 чеків, чесно порівнює великі й малі точки: рожевим — більше за середнє по мережі (" + dec(F.rateNow, 1) + "), яскравіше — удвічі більше."));
+    content.push(conclusion(N.points, true));
     var pb = [[th("Точка"), th("Скарг", 1), th("Зміна", 1), th("/1000 ч.", 1), th("Чекає", 1), th("Дод.", 1), th("Google", 1), th("Головна тема")]];
     F.L.filter(function (x) { return x.n; }).forEach(function (x) {
       var gmTxt = x.gm && x.gm.a != null ? (x.gm.a === x.gm.b ? dec(x.gm.b, 1) : dec(x.gm.a, 1) + "→" + dec(x.gm.b, 1)) : "—";
       var hot = x.rate != null && F.rateNow && x.rate >= 2 * F.rateNow;
       pb.push([{ text: F.tiny(x.id), style: "small", color: C.ink }, td(String(x.n), 1, { bold: true }), td([delta(x.n, x.prev, true) || "—"], 1),
-        td(x.rate != null ? dec(x.rate, 1) : "—", 1, { color: hot ? C.bad : C.ink2, bold: hot }), td(String(x.open), 1, { color: x.open ? C.bad : C.hint, bold: !!x.open }),
+        td(x.rate != null ? dec(x.rate, 1) : "—", 1, { color: hot ? C.bad : C.ink2, bold: hot, fillColor: x.rate == null || !F.rateNow ? null : x.rate >= 2 * F.rateNow ? "#FAD7DE" : x.rate >= 1.4 * F.rateNow ? "#FDEDF0" : null }), td(String(x.open), 1, { color: x.open ? C.bad : C.hint, bold: !!x.open }),
         td(dec(x.app), 1, { color: C.ink2 }), td(gmTxt, 1, { color: x.gm && x.gm.b < x.gm.a ? C.bad : x.gm && x.gm.b > x.gm.a ? C.good : C.ink2 }),
         { text: x.tps.length ? x.tps[0][0] : "—", style: "small" }]);
     });
     content.push({ table: { headerRows: 1, widths: ["*", 30, 34, 40, 38, 36, 46, 84], body: pb }, layout: tableLayout(2.6), style: "tblS" });
-    keep(content, k0);
+    sectionStart(content, k0);
     var zero = F.L.filter(function (x) { return !x.n; });
     if (zero.length) content.push({ text: [{ text: "Без жодної скарги: ", bold: true, color: C.ink }, zero.map(function (x) { return F.tiny(x.id); }).join(", ") + "."], style: "small", margin: [0, 8, 0, 0] });
-    content.push(conclusion(N.points));
 
     // ================= 5. Похвали =================
     k0 = content.length;
     content.push(heading(5, "Що хвалять гості", num(F.pos.length) + " відгуків на 4–5 зірок з текстом (додаток, Google, Bolt)."));
+    content.push(conclusion(N.praise, true));
     var maxP = F.praise[0] ? F.praise[0][1] : 0;
     content.push({ table: { headerRows: 1, widths: [124, "*", 40, 40], body: [[th("Що згадують"), th(""), th("Разів", 1), th("Частка", 1)]].concat(F.praise.map(function (p) {
       return [{ text: p[0], style: "body" }, hbar(p[1], maxP, 220), td(num(p[1]), 1, { style: "num" }), td(pct(p[1], F.pos.length), 1, { color: C.ink2 })]; })) }, layout: tableLayout(5) });
-    content.push(conclusion(N.praise));
-    keep(content, k0);
+    sectionStart(content, k0);
     var seen = {}, qs = [];
     F.pos.filter(function (r) { var n = clean(r.t).length; return n > 80 && n < 240 && r.st === 5; }).sort(function (a, b) { return clean(b.t).length - clean(a.t).length; })
       .forEach(function (r) { if (qs.length < 3 && !seen[r.l]) { seen[r.l] = 1; qs.push(r); } });
@@ -295,6 +386,9 @@
 
     // ================= 6. Скарги (довідка для точок) =================
     content.push(heading(6, "Усі скарги по точках", "Довідка для адмінів точок. Однакові скарги згорнуто, оцінки без тексту зібрано в один рядок. Повний текст, фото і рішення є в апці.", true));
+    var idx = F.L.filter(function (x) { return x.n; });
+    content.push({ columns: [0, 1, 2].map(function (col) { var per = Math.ceil(idx.length / 3); return { stack: idx.slice(col * per, (col + 1) * per).map(function (x) {
+      return { columns: [{ text: F.tiny(x.id), style: "small", color: C.ink }, { width: 40, text: [{ text: "с. ", color: C.hint, bold: false }, { text: "", pageReference: "p" + x.id }], style: "small", bold: true, color: C.tealDark, alignment: "right", noWrap: true }], margin: [0, 0, 0, 2] }; }) }; }), columnGap: 22, margin: [0, 0, 0, 16] });
     var noText = function (c) { var t = clean(c.t); return t.length < 6 || /^оцінка \d без коментаря$/i.test(t); };
     var STAT = { "вирішено": C.good, "в роботі": C.warn, "чекає": C.bad };
     F.L.filter(function (x) { return x.n; }).forEach(function (x) {
@@ -305,14 +399,14 @@
         var k = clean(c.t).toLowerCase() + "|" + c.ch; if (seenT[k]) { seenT[k].times++; return; } c.times = 1; seenT[k] = c; rows.push(c);
       });
       var ok = mine.filter(function (c) { return c.r; }).length, work = mine.filter(function (c) { return !c.r && c.tk; }).length, wait = mine.length - ok - work;
-      var hdr = { columns: [{ text: F.lname(x.id), style: "th", fontSize: 8 }, { width: "auto", text: sk(x.n) + "  ·  вирішено " + ok + (work ? "  ·  в роботі " + work : "") + (wait ? "  ·  чекає " + wait : ""), style: "th", fontSize: 7, bold: false }] };
+      var hdr = { columns: [{ text: F.lname(x.id), style: "th", fontSize: 8.6, id: "p" + x.id }, { width: "auto", text: sk(x.n) + "  ·  вирішено " + ok + (work ? "  ·  в роботі " + work : "") + (wait ? "  ·  чекає " + wait : ""), style: "th", fontSize: 7.8, bold: false }] };
       var body = [[Object.assign(hdr, { colSpan: 3 }), {}, {}]].concat(rows.map(function (c) {
         var st = status(c), t = cut(c.t, 190), txt = rich(t.charAt(0).toUpperCase() + t.slice(1));
         if (c.times > 1) txt = [{ text: "×" + c.times + " однакових  ", bold: true, color: C.warn }].concat(txt);
-        if (c.r) txt = txt.concat([{ text: "   Рішення: " + cut(c.r, 80), color: C.good, fontSize: 6.6 }]);
+        if (c.r) txt = txt.concat([{ text: "   Рішення: " + cut(c.r, 80), color: C.good, fontSize: 7.4 }]);
         return [{ text: [{ text: day(c.d), color: C.ink, bold: true }, "  " + c.ch.replace("Оцінки в додатку", "Додаток") + (c.st ? " " + c.st + "/5" : "")], style: "tiny", color: C.ink2, margin: [0, 0.8, 0, 0] },
           { text: txt, style: "small", color: C.ink },
-          { text: [{ text: "● ", color: STAT[st.text] }, st.text], style: "small", bold: true, color: STAT[st.text], alignment: "right" }];
+          { text: [{ text: "● ", font: "UnbH", color: STAT[st.text] }, st.text], style: "small", bold: true, color: STAT[st.text], alignment: "right" }];
       }));
       if (bare.length) {
         var stars = top(count(bare, function (c) { return c.st ? c.st + "/5" : "без оцінки"; })).map(function (z) { return z[0] + (z[1] > 1 ? " ×" + z[1] : ""); }).join(", ");
@@ -326,8 +420,9 @@
     return {
       pageSize: "A4", pageMargins: [MX, 46, MX, 52],
       info: { title: "Відгуки за " + F.monthName, author: "Кебабця · Відділ маркетингу" },
-      defaultStyle: { font: "Unbounded", fontSize: 8.4, color: C.ink, lineHeight: 1.35 },
+      defaultStyle: { font: "Body", fontSize: 9, color: C.ink, lineHeight: 1.35 },
       content: content,
+      pageBreakBefore: function (node) { return node.headlineLevel === 1 && node.pageBreak !== "before" && node.startPosition.top > 520; },
       footer: function (cur, total) {
         if (cur === 1) return null;
         return { margin: [MX, 16, MX, 0], columns: [{ text: "Кебабця · Відгуки за " + F.monthName, style: "foot" },
@@ -335,27 +430,28 @@
       },
       styles: {
         cover: { font: "UnbH", fontSize: 34, bold: true, color: C.ink, lineHeight: 1.05 },
-        coverLead: { fontSize: 10.5, color: C.ink2, lineHeight: 1.5 },
-        chip: { fontSize: 7, bold: true, color: C.pinkInk },
+        coverLead: { fontSize: 11.5, color: C.ink2, lineHeight: 1.5 },
+        chip: { fontSize: 7.5, bold: true, color: C.pinkInk },
         bandNum: { font: "UnbH", fontSize: 17, bold: true, color: "#FFFFFF" },
-        bandNote: { fontSize: 7, color: "#E3F6F5", margin: [0, 4, 0, 0], lineHeight: 1.35 },
+        bandNote: { fontSize: 8, color: "#E3F6F5", margin: [0, 4, 0, 0], lineHeight: 1.35 },
         hNum: { font: "UnbH", fontSize: 9.5, bold: true, color: "#FFFFFF" },
-        h1: { font: "UnbH", fontSize: 15.5, bold: true, color: C.ink, lineHeight: 1.1 },
-        leadTeal: { fontSize: 10, bold: true, color: C.tealDark, lineHeight: 1.45 },
-        h2: { fontSize: 10.5, bold: true, color: C.ink },
-        th: { fontSize: 7.2, bold: true, color: "#FFFFFF" },
-        cardLabel: { fontSize: 7.2, bold: true, color: C.tealDark },
+        h1: { font: "UnbH", fontSize: 17, bold: true, color: C.ink, lineHeight: 1.1 },
+        leadTeal: { fontSize: 11, bold: true, color: C.tealDark, lineHeight: 1.45 },
+        h2: { font: "UnbH", fontSize: 11, bold: true, color: C.ink },
+        statNum: { font: "UnbH", fontSize: 15, bold: true, margin: [0, 3, 0, 2] },
+        th: { fontSize: 8, bold: true, color: "#FFFFFF" },
+        cardLabel: { fontSize: 8, bold: true, color: C.tealDark },
         cardNum: { font: "UnbH", fontSize: 19, bold: true, color: C.ink, margin: [0, 5, 0, 3], lineHeight: 1.1 },
-        cardNote: { fontSize: 6.8, color: C.ink2 },
-        calloutT: { fontSize: 7.5, bold: true, color: C.tealDark },
-        body: { fontSize: 8.4, color: C.ink, lineHeight: 1.45 },
-        bodyB: { fontSize: 8.4, bold: true, color: C.ink },
-        num: { fontSize: 8.6, bold: true, color: C.ink },
-        small: { fontSize: 7.4, color: C.ink2, lineHeight: 1.4 },
-        tblS: { fontSize: 7.6 },
-        tiny: { fontSize: 6.6, color: C.hint },
-        foot: { fontSize: 6.8, color: C.hint, margin: [0, 3, 0, 0] },
-        pageNum: { fontSize: 7, bold: true, color: C.tealDark },
+        cardNote: { fontSize: 7.6, color: C.ink2 },
+        calloutT: { fontSize: 8.2, bold: true, color: C.tealDark },
+        body: { fontSize: 9, color: C.ink, lineHeight: 1.45 },
+        bodyB: { fontSize: 9, bold: true, color: C.ink },
+        num: { fontSize: 9.4, bold: true, color: C.ink },
+        small: { fontSize: 8, color: C.ink2, lineHeight: 1.4 },
+        tblS: { fontSize: 8.2 },
+        tiny: { fontSize: 7.2, color: C.hint },
+        foot: { fontSize: 7.4, color: C.hint, margin: [0, 3, 0, 0] },
+        pageNum: { fontSize: 7.6, bold: true, color: C.tealDark },
       },
     };
   }
