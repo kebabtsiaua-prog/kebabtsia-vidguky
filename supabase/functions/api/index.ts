@@ -454,9 +454,9 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
         text,
         topics: Array.isArray(p.topics) && p.topics.length ? p.topics.filter((t: string) => TOPICS.includes(t)) : keywordTopics(text),
         solution,
-        result: solution && isStaff(u) ? (RESULTS.includes(p.result) ? p.result : "Владнано") : "",
-        who: solution && isStaff(u) ? String(p.who || u.name) : "",
-        resolved_at: solution && isStaff(u) ? new Date().toISOString() : null,
+        result: solution ? (RESULTS.includes(p.result) ? p.result : "Владнано") : "",
+        who: solution ? String(p.who || u.name) : "",
+        resolved_at: solution ? new Date().toISOString() : null,
         rating: Number.isInteger(p.rating) && p.rating > 0 ? p.rating : null,
         source: "app",
         created_by: u.tg_id,
@@ -489,10 +489,12 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
 
     case "save": {
       if (!isStaff(u)) {
-        // a location admin may write the solution on app-rating complaints of their own points (Оля 2026-11-23)
-        const { data: c } = await db.from("complaints").select("location_id,channel").eq("id", p.id).maybeSingle();
-        must(u.role === "loc_admin" && c?.channel === "Оцінки в додатку" && (ownLocations(u) ?? []).includes(c.location_id),
-          "Рішення записують комунікаційники");
+        // whoever added a complaint writes its solution (owner 2026-12-02: «треба щоб всі могли … оператори»);
+        // a location admin also on app-rating complaints of their own points (Оля 2026-11-23)
+        const { data: c } = await db.from("complaints").select("location_id,channel,created_by").eq("id", p.id).maybeSingle();
+        must(c && (c.created_by === u.tg_id ||
+          (u.role === "loc_admin" && c.channel === "Оцінки в додатку" && (ownLocations(u) ?? []).includes(c.location_id))),
+          "Рішення до цієї скарги записує той, хто її додав, або комунікаційник");
       }
       const solution = String(p.solution ?? "").trim();
       must(solution && RESULTS.includes(p.result), "Запишіть рішення і виберіть результат");

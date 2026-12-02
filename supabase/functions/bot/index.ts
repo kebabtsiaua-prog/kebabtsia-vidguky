@@ -576,6 +576,19 @@ const SITE_HOWTO: Record<string, string> = {
     "❗ Одна скарга = одне повідомлення. Телефон і дані гостя не пишемо, лише суть.",
   ].join("\n"),
 };
+const SOLVE_HOWTO = [
+  "✅ <b>Тепер рішення до скарги пишете ви самі</b>",
+  "",
+  "Рішення можна записати до кожної скарги, яку ви додали, і до тих, що вже внесли раніше.",
+  "",
+  "<b>Як записати</b>",
+  "1. Під збереженою скаргою в цьому чаті натисніть «Відкрити скаргу». Або відкрийте апку «Відгуки» кнопкою внизу і знайдіть скаргу в «Чекають рішення».",
+  "2. У полі «Рішення» коротко напишіть, що зробили: «надіслали картку на кебаб», «переробили і довезли», «повернули кошти».",
+  "3. Виберіть результат, наприклад «Владнано».",
+  "4. Натисніть «Вирішити». Якщо з гостем ще не домовились, натисніть «Пізніше» і допишіть потім.",
+  "",
+  "Якщо вже вирішили, коли додаєте скаргу в апці, рішення можна написати одразу в полі «Рішення».",
+].join("\n");
 // GET ?announce=KEY, called by the deploy workflow: a one-off message to one person, found by first name.
 // Each key goes out once (bot_announcements); the reply carries counts only, because the deploy log is public.
 const ANNOUNCE: Record<string, { who: RegExp; roles?: string[]; set?: string; text?: string; invite?: boolean }> = {
@@ -615,7 +628,7 @@ const ANNOUNCE: Record<string, { who: RegExp; roles?: string[]; set?: string; te
     ].join("\n"),
   },
   // Site complaints (owner 2026-12-02: «срочно відправити як працювати та вносити скарги … скинути інструкцію та відправити пуш»).
-  // Operators may add only «Сайт» and cannot write the solution yet; Аня and Олена (admins) add and close.
+  // Operators may add only «Сайт»; Аня and Олена (admins) add and close.
   ...Object.fromEntries([
     ["valya", /^(валя|валентина|valya)(?![а-яіїєґa-z])/i, ["operator"], "op"],
     ["diana", /^(діана|диана|diana)(?![а-яіїєґa-z])/i, ["operator"], "op"],
@@ -623,6 +636,12 @@ const ANNOUNCE: Record<string, { who: RegExp; roles?: string[]; set?: string; te
     ["olena", /^(олена|оленка|olena)(?![а-яіїєґa-z])/i, ["admin", "comms"], "mgr"],
     ["anya", /^(аня|анна|ганна|anya|anna)(?![а-яіїєґa-z])/i, ["admin", "comms"], "mgr"],
   ].map(([k, who, roles, t]) => [`site-howto-${k}`, { who: who as RegExp, roles: roles as string[], text: SITE_HOWTO[t as string] }])),
+  // Operators now write the solution themselves (owner 2026-12-02: «треба щоб всі могли а саме … оператори»).
+  ...Object.fromEntries([
+    ["valya", /^(валя|валентина|valya)(?![а-яіїєґa-z])/i],
+    ["diana", /^(діана|диана|diana)(?![а-яіїєґa-z])/i],
+    ["sofia", /^(софія|софия|sofia|sofiia)(?![а-яіїєґa-z])/i],
+  ].map(([k, who]) => [`solve-howto-${k}`, { who: who as RegExp, roles: ["operator"], text: SOLVE_HOWTO }])),
   // Answers to the feedback button (owner 2026-12-01: «коли зробиш правки, напиши їм»), after PR #53.
   "feedback-fixed-olya": {
     who: /^(оля|ольга|olya|olha)(?![а-яіїєґa-z])/i, roles: ["loc_admin"],
