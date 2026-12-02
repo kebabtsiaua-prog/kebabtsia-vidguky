@@ -536,6 +536,46 @@ async function digest(): Promise<Record<string, unknown>> {
   return { ok: true, sent, reminded, reported, glovo, waiting: all.length, older: old.length, drops: drops.length };
 }
 
+// How to add website complaints: one text for operators, one for the managers who also close them.
+const SITE_STEPS = [
+  "<b>Як додати скаргу (10 секунд)</b>",
+  "1. Відкрийте чат з цим ботом.",
+  "2. Надішліть одне повідомлення: слово «Сайт», точка і що сталося. Можна додати скриншот від гостя.",
+  "   Приклад: <i>«Сайт. Княгині Ольги. Замовляв бокс, приготували кебаб.»</i>",
+  "   Якщо це було не сьогодні, допишіть дату: «вчора» або «14.11».",
+  "3. Бот покаже картку «Перевірте скаргу». Якщо щось не так, виправте кнопками «Точка», «Канал» або «Текст».",
+  "4. Натисніть «✓ Зберегти». Без цього нічого не збережеться.",
+  "   Якщо бот відповів «Така скарга вже є», нічого робити не треба.",
+];
+const SITE_HOWTO: Record<string, string> = {
+  op: [
+    "🌐 <b>Скарги з сайту вносимо в «Відгуки»</b>",
+    "",
+    "Кожну скаргу гостя з сайту заносимо сюди, навіть якщо її вже вирішили. Найкраще одразу, найпізніше в кінці зміни. Так вона потрапить у місячний звіт окремим рядком «Сайт».",
+    "",
+    ...SITE_STEPS,
+    "",
+    "Рішення до скарги допишуть Аня або Олена.",
+    "",
+    "❗ Одна скарга = одне повідомлення. Телефон і дані гостя не пишемо, лише суть.",
+  ].join("\n"),
+  mgr: [
+    "🌐 <b>Скарги з сайту вносимо в «Відгуки»</b>",
+    "",
+    "Кожну скаргу гостя з сайту заносимо сюди, навіть якщо її вже вирішили. Так вона потрапить у місячний звіт окремим рядком «Сайт». Google, Glovo, Bolt і оцінки в додатку збираються самі.",
+    "",
+    ...SITE_STEPS,
+    "",
+    "<b>Як записати, чим закінчилось</b>",
+    "5. Під збереженою скаргою натисніть «Відкрити скаргу».",
+    "6. У полі «Рішення» коротко напишіть, що зробили: «картка на безкоштовний кебаб», «переробили і довезли», «повернули кошти».",
+    "7. Виберіть результат і натисніть «Вирішити». Якщо ще не домовились, натисніть «Пізніше»: скарга чекатиме у «Чекають рішення».",
+    "",
+    "Скарги з сайту, які внесуть операторки, теж чекатимуть вашого рішення там.",
+    "",
+    "❗ Одна скарга = одне повідомлення. Телефон і дані гостя не пишемо, лише суть.",
+  ].join("\n"),
+};
 // GET ?announce=KEY, called by the deploy workflow: a one-off message to one person, found by first name.
 // Each key goes out once (bot_announcements); the reply carries counts only, because the deploy log is public.
 const ANNOUNCE: Record<string, { who: RegExp; roles?: string[]; set?: string; text?: string; invite?: boolean }> = {
@@ -574,6 +614,15 @@ const ANNOUNCE: Record<string, { who: RegExp; roles?: string[]; set?: string; te
       "4. Зачекайте до хвилини: ШІ пише висновки. Файл завантажиться і прийде сюди в чат.",
     ].join("\n"),
   },
+  // Site complaints (owner 2026-12-02: «срочно відправити як працювати та вносити скарги … скинути інструкцію та відправити пуш»).
+  // Operators may add only «Сайт» and cannot write the solution yet; Аня and Олена (admins) add and close.
+  ...Object.fromEntries([
+    ["valya", /^(валя|валентина|valya)(?![а-яіїєґa-z])/i, ["operator"], "op"],
+    ["diana", /^(діана|диана|diana)(?![а-яіїєґa-z])/i, ["operator"], "op"],
+    ["sofia", /^(софія|софия|sofia|sofiia)(?![а-яіїєґa-z])/i, ["operator"], "op"],
+    ["olena", /^(олена|оленка|olena)(?![а-яіїєґa-z])/i, ["admin", "comms"], "mgr"],
+    ["anya", /^(аня|анна|ганна|anya|anna)(?![а-яіїєґa-z])/i, ["admin", "comms"], "mgr"],
+  ].map(([k, who, roles, t]) => [`site-howto-${k}`, { who: who as RegExp, roles: roles as string[], text: SITE_HOWTO[t as string] }])),
   // Answers to the feedback button (owner 2026-12-01: «коли зробиш правки, напиши їм»), after PR #53.
   "feedback-fixed-olya": {
     who: /^(оля|ольга|olya|olha)(?![а-яіїєґa-z])/i, roles: ["loc_admin"],
