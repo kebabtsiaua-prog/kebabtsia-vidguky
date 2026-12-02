@@ -65,7 +65,7 @@ jobs:
           echo "::notice title=Tour start yura::$out"
           out=$(curl -sS "https://$PROJECT_REF.supabase.co/functions/v1/bot?announce=pdf-report-roman")
           echo "::notice title=PDF report roman::$out"
-          for who in valya diana sofia olena anya; do
+          for who in valya diana sofia; do
             out=$(curl -sS --retry 3 --retry-all-errors "https://$PROJECT_REF.supabase.co/functions/v1/bot?announce=site-howto-$who")
             echo "::notice title=Site howto $who::$out"
           done
