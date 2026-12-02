@@ -796,7 +796,7 @@ function renderHome(){
   var cur=inM(5),prev=inM(4),open=cur.filter(isOpen).sort(oldestFirst),done=cur.length-open.length,late=open.filter(isLate).length;
   var rows=locRows(),gl=rows.filter(function(x){return x.gs!=null&&x.ge!=null});
   var gS=gl.length?gl.reduce(function(s,x){return s+x.gs},0)/gl.length:null,gE=gl.length?gl.reduce(function(s,x){return s+x.ge},0)/gl.length:null;
-  var h=head("Огляд",LOCS.length+" "+plural(LOCS.length,"точка","точки","точок")+" · "+MNOM[5]+" "+S.mk.slice(0,4)+" · Google і чеки оновлюються щодня",null,'<button class="btn2 lp-only" data-export>'+I("file")+'Звіт Excel у чат</button>');
+  var h=head("Огляд",LOCS.length+" "+plural(LOCS.length,"точка","точки","точок")+" · "+MNOM[5]+" "+S.mk.slice(0,4)+" · Google і чеки оновлюються щодня",null,'<button class="btn2 lp-only" data-export>'+I("file")+'Звіт PDF у чат</button>');
   h+=kpiStrip([
     ["Скарг за місяць",cur.length,"",cChip(cur.length,prev.length)+'<span>проти '+prev.length+' у '+MLOC[4]+'</span>','data-golist="all"'],
     ["Чекають рішення",open.length,"",late?'<span class="chip bad">'+late+' довше '+LATE+' днів</span>':open.length?'<span>усі свіжі</span>':'<span class="chip good">усе вирішено</span>','data-golist="open"'],
@@ -845,7 +845,7 @@ function renderQueue(){
   var wk=items.filter(function(r){return r.resolved&&daysBetween(kyivDay(r.resolved),ME.today)<7}),wkw=count(wk.filter(function(r){return r.who}),function(r){return r.who});
   var sd=solveDays(cur),sp=solveDays(prev);
   var title=isLocAdmin()?"Скарги":"Скарги",sub=(Q.loc?esc(shortLoc(Q.loc)):oneLoc()?esc(shortLoc(LOCS[0])):isLocAdmin()?"Ваші точки":"Усі точки")+" · "+MNOM[5]+" "+S.mk.slice(0,4);
-  var h=head(title,sub,null,'<button class="btn2 lp-only" data-export>'+I("file")+'Excel</button>');
+  var h=head(title,sub,null,'<button class="btn2 lp-only" data-export>'+I("file")+'PDF</button>');
   h+=kpiStrip([
     ["Чекають рішення",open.length,"",late?'<span class="chip bad">'+late+' довше '+LATE+' днів</span>':'<span>'+(open.length?"усі свіжі":"нічого не чекає")+'</span>'],
     ["Нові сьогодні",today.length,"",'<span>'+(today.length?esc(tch.slice(0,2).join(", "))+(tch.length>2?" і ще "+(tch.length-2):""):"поки немає")+'</span>'],
@@ -871,7 +871,7 @@ function renderLocs(){
   var up=rows.filter(function(x){return gDrop(x)>0}).sort(function(a,b){return gDrop(b)-gDrop(a)}),dn=rows.filter(function(x){return gDrop(x)<0}).sort(function(a,b){return gDrop(a)-gDrop(b)});
   var cities={};rows.forEach(function(x){var c=parts(x.l).city||"Інші";cities[c]=(cities[c]||0)+1});
   var main=Object.keys(cities).sort(function(a,b){return cities[b]-cities[a]})[0];
-  var h=head("Точки",LOCS.length+" "+plural(LOCS.length,"точка","точки","точок")+" · "+nSk(cur.length)+" · "+cur.filter(isOpen).length+" чекають рішення",null,'<button class="btn2 lp-only" data-export>'+I("file")+'Excel</button>');
+  var h=head("Точки",LOCS.length+" "+plural(LOCS.length,"точка","точки","точок")+" · "+nSk(cur.length)+" · "+cur.filter(isOpen).length+" чекають рішення",null,'<button class="btn2 lp-only" data-export>'+I("file")+'PDF</button>');
   h+=kpiStrip([
     ["Точок зі скаргами",withC,"з "+rows.length,'<span>'+(rows.length-withC)+' '+plural(rows.length-withC,"точка","точки","точок")+' без жодної скарги</span>'],
     ["Скарг на чеки",totC?pct(totN,totC):"—","",totC&&totN?'<span>1 скарга на '+fmtN(totC/totN)+' чеків</span>':'<span>'+(totC?"скарг немає":"чеки ще не підтягнулись")+'</span>'],
@@ -1158,12 +1158,47 @@ function openCollabAdd(){
 function openMore(){
   var rows=[];
   tabsFor().slice(3).forEach(function(t){rows.push('<button class="li" data-go="'+t[0]+'"><span class="ic">'+I(t[2])+'</span><span class="tx">'+t[1]+'</span>'+I("right")+'</button>')});
-  rows.push('<button class="li" data-go="export"><span class="ic">'+I("file")+'</span><span class="tx">Звіт Excel у чат<small>за '+MNOM[5]+' '+S.mk.slice(0,4)+'</small></span>'+I("right")+'</button>');
+  rows.push('<button class="li" data-go="export"><span class="ic">'+I("file")+'</span><span class="tx">Звіт PDF у чат<small>усі відгуки за '+MNOM[5]+' '+S.mk.slice(0,4)+' по джерелах</small></span>'+I("right")+'</button>');
+  rows.push('<button class="li" data-go="xlsx"><span class="ic">'+I("file")+'</span><span class="tx">Скарги в Excel<small>таблиця скарг, як раніше</small></span>'+I("right")+'</button>');
   if(isAdmin())rows.push('<button class="li" data-go="settings"><span class="ic">'+I("cog")+'</span><span class="tx">Налаштування<small>доступи, чеки, точки</small></span>'+I("right")+'</button>');
   openPanel({title:ME.user.name,id:esc(ME.roles[ME.user.role]||""),narrow:true,body:'<div>'+rows.join("")+'</div>',mount:function(el){el.querySelector(".dr-b").addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(!b)return;var g=b.dataset.go;closePanel();
-    if(g==="export")sendExport();else if(g==="settings")openSettings();else{S.tab=g;S.loc=null;render();window.scrollTo(0,0)}})}});
+    if(g==="export")sendExport();else if(g==="xlsx")sendXlsx();else if(g==="settings")openSettings();else{S.tab=g;S.loc=null;render();window.scrollTo(0,0)}})}});
 }
-function sendExport(btn){if(btn)busy(btn,true);api("export",{month:S.mk}).then(function(){toast("Файл надіслано вам у чат з ботом")}).catch(function(e){toast(e.message)}).then(function(){if(btn)busy(btn,false)})}
+function sendXlsx(btn){if(btn)busy(btn,true);api("export",{month:S.mk}).then(function(){toast("Файл надіслано вам у чат з ботом")}).catch(function(e){toast(e.message)}).then(function(){if(btn)busy(btn,false)})}
+// Monthly PDF report: built here in the app with pdfmake (report-pdf.js holds the layout), then the bot sends it to the chat.
+var PDFLIB=null;
+function loadScript(src){return new Promise(function(ok,no){var s=document.createElement("script");s.charset="utf-8";s.src=src;s.onload=ok;s.onerror=function(){no(new Error("Не вдалося завантажити "+src))};document.head.appendChild(s)})}
+function fontB64(url){return fetch(url).then(function(r){if(!r.ok)throw new Error("Не вдалося завантажити шрифт");return r.arrayBuffer()}).then(function(b){var u=new Uint8Array(b),s="",i;for(i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)})}
+function pdfLib(){
+  if(!PDFLIB)PDFLIB=Promise.all([loadScript("vendor/pdfmake.min.js?v=0.2.10"),loadScript("report-pdf.js?v=5"),fontB64("fonts/Manrope-400.ttf"),fontB64("fonts/Manrope-700.ttf"),fontB64("fonts/Unbounded-700.ttf"),fontB64("fonts/NotoEmoji.ttf"),fontB64("img/logo-report.png")]).then(function(x){
+    var vfs={"M400.ttf":x[2],"M700.ttf":x[3],"U700.ttf":x[4],"NotoEmoji.ttf":x[5]};
+    var f=function(n,b){return {normal:n,bold:b,italics:n,bolditalics:b}};
+    // Manrope («Body») for all text, readable at small sizes; Unbounded («UnbH») for headings and big numbers.
+    return {vfs:vfs,fonts:{Body:f("M400.ttf","M700.ttf"),UnbH:f("U700.ttf","U700.ttf"),Emoji:f("NotoEmoji.ttf","NotoEmoji.ttf")},logo:"data:image/png;base64,"+x[6]};
+  }).catch(function(e){PDFLIB=null;throw e});
+  return PDFLIB;
+}
+// The report: data → the AI reads the month's numbers and writes the conclusions → PDF → the bot sends it.
+// If the AI does not answer, the report goes out with its own rule-based conclusions.
+function sendExport(btn){
+  if(btn)busy(btn,true);toast("Збираю відгуки за місяць…");
+  var month=S.mk;
+  Promise.all([pdfLib(),api("report_data",{month:month})]).then(function(x){
+    var lib=x[0],d=x[1];
+    toast("Аналізую місяць і пишу висновки, до хвилини…");
+    return api("report_ai",{month:month,facts:window.reportFacts(d)}).then(function(r){return r&&r.ai},function(){return null}).then(function(ai){
+      toast("Складаю PDF…");
+      return new Promise(function(ok,no){try{window.pdfMake.createPdf(window.buildReport(d,ai,lib.logo),null,lib.fonts,lib.vfs).getBase64(ok)}catch(e){no(e)}});
+    }).then(function(b64){
+      var feeds=["Оцінки в додатку","Google","Glovo","Bolt"],n=d.app.length+d.g.length+d.bolt.length+d.glovo_n.reduce(function(s,r){return s+r.n},0)+d.c.filter(function(c){return feeds.indexOf(c.ch)<0}).length;
+      return api("report_send",{month:month,pdf:b64,caption:"Відгуки за "+MNOM[5]+" "+month.slice(0,4)+": "+String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ")+" відгуків і оцінок з усіх джерел, "+d.c.length+" скарг."});
+    });
+  }).then(function(r){
+    // Download right in the app where Telegram allows it; the file is also in the chat with the bot.
+    if(r&&r.url&&TG&&TG.downloadFile&&TG.isVersionAtLeast&&TG.isVersionAtLeast("8.0")){try{TG.downloadFile({url:r.url,file_name:r.name})}catch(e){}}
+    toast(r&&r.sent===false?"PDF готовий, збережіть його у вікні Telegram":"PDF готовий і надісланий вам у чат з ботом");
+  }).catch(function(e){toast(e.message||"Не вдалося зробити PDF")}).then(function(){if(btn)busy(btn,false)});
+}
 function openSettings(){
   var body='<div><button class="li" data-s="users"><span class="ic">'+I("users")+'</span><span class="tx">Доступи<small>хто користується апкою, нові коди</small></span>'+I("right")+'</button>'+
     '<button class="li" data-s="survey"><span class="ic">'+I("users")+'</span><span class="tx">Опитування команди<small>хто пройшов, відповіді, зауваження до апки</small></span>'+I("right")+'</button>'+

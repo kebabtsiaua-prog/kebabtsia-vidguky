@@ -2,7 +2,7 @@
 import { syncSheet } from "../_shared/sheet.ts";
 import { findDuplicate, googleMatch } from "../_shared/dedupe.ts";
 import * as XLSX from "npm:xlsx@0.18.5";
-import { parseComplaint } from "../_shared/ai.ts";
+import { parseComplaint, reportAnalysis } from "../_shared/ai.ts";
 import {
   activeLocations, APP_URL, bootstrapAdmin, channelsFor, CHANNELS, db, esc, getUser, keywordTopics, kyivToday, newCode, ownLocations, redeemCode,
   RESULTS, ROLES, savePhotos, telegramUser, tg, TOPICS, type User,
@@ -148,6 +148,92 @@ async function exportMonth(u: User, month: string) {
   form.append("document", new Blob([bytes]), `vidguky-${month}.xlsx`);
   const res = await fetch(`https://api.telegram.org/bot${Deno.env.get("TELEGRAM_BOT_TOKEN")}/sendDocument`, { method: "POST", body: form });
   must((await res.json()).ok, "Не вдалося надіслати файл. Спершу відкрийте чат з ботом і натисніть «Старт».");
+}
+
+// Monthly PDF report (owner 2026-12-01: «PDF замість Excel, із усім детально, без втрати»). The app builds the PDF
+// from this data with report-pdf.js (in the browser: the server has a 2 s CPU limit), then sends it back to be posted.
+// Every review of the month from every source; a location admin gets only their own locations.
+async function reportData(u: User, month: string) {
+  const [from, to] = monthRange(month);
+  // Month borders at Kyiv midnight (UTC+2 in winter, +3 in summer).
+  const kyivMidnight = (day: string) => {
+    const guess = new Date(`${day}T00:00:00Z`);
+    const h = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Kyiv", hour: "2-digit", hour12: false }).format(guess));
+    return new Date(guess.getTime() - h * 3600_000).toISOString();
+  };
+  const fromTs = kyivMidnight(from), toTs = kyivMidnight(to);
+  const own = ownLocations(u);
+  // deno-lint-ignore no-explicit-any
+  async function all(make: () => any, order: string): Promise<any[]> {
+    const out = [];
+    for (let at = 0;; at += 1000) {
+      const { data, error } = await make().order(order).range(at, at + 999);
+      must(!error, "Не вдалося прочитати відгуки");
+      out.push(...(data ?? []));
+      if ((data ?? []).length < 1000) return out;
+    }
+  }
+  const locs = (await activeLocations()).filter((l) => !own || own.includes(l.id)).map((l) => ({ id: l.id, name: l.name }));
+  const comps = await all(() => scope(db.from("complaints").select("id,location_id,channel,happened_on,text,topics,solution,result,who,rating,external_id,taken_by,created_by,created_at,resolved_at"), u)
+    .gte("happened_on", from).lt("happened_on", to), "id");
+  const ids = [...new Set(comps.flatMap((c) => [c.taken_by, c.created_by]).filter(Boolean))];
+  const { data: who } = ids.length ? await db.from("users").select("tg_id,name").in("tg_id", ids) : { data: [] };
+  const nm = new Map((who ?? []).map((x) => [x.tg_id, x.name]));
+  const app = await all(() => scope(db.from("app_ratings").select("id,location_id,rated_on,rating,comment,external_id"), u).gte("rated_on", from).lt("rated_on", to), "id");
+  const g = await all(() => scope(db.from("google_reviews").select("id,gbp_name,location_id,rating,text,author,published_at,reply,reply_at"), u)
+    .gte("published_at", fromTs).lt("published_at", toTs), "published_at");
+  const glovo = await all(() => scope(db.from("glovo_reviews").select("order_id,location_id,rated_on,text,complaint_id"), u).gte("rated_on", from).lt("rated_on", to), "order_id");
+  const bolt = await all(() => scope(db.from("bolt_reviews").select("id,location_id,rated_at,rating,text,tags,complaint_id"), u).gte("rated_at", fromTs).lt("rated_at", toTs), "rated_at");
+  // Previous month and monthly figures, for «було → стало» in the report.
+  const [pFrom, pTo] = monthRange(shiftMonth(month, -1));
+  const prevC = await all(() => scope(db.from("complaints").select("id,location_id,channel,text,topics"), u).gte("happened_on", pFrom).lt("happened_on", pTo), "id");
+  const prevRated = await all(() => scope(db.from("app_ratings").select("id,location_id,rating,comment"), u).gte("rated_on", pFrom).lt("rated_on", pTo), "id");
+  const prevApp: Record<string, { l: number; n: number; s: number; t: number }> = {};
+  for (const r of prevRated) {
+    const x = prevApp[r.location_id] ??= { l: r.location_id, n: 0, s: 0, t: 0 };
+    x.n++; x.s += r.rating; if (String(r.comment ?? "").trim()) x.t++;
+  }
+  const { data: gm } = await scope(db.from("google_monthly").select("location_id,month,total,new_reviews,start_rating,end_rating"), u).in("month", [pFrom, from]);
+  const { data: ck } = await scope(db.from("checks_monthly").select("location_id,month,checks"), u).in("month", [pFrom, from]);
+  const topicsOf = (c: { text: string; topics: string[] | null }) => (c.topics?.length ? c.topics : keywordTopics(c.text ?? ""));
+  const glovoN: Record<string, number> = {};
+  for (const r of glovo) glovoN[r.location_id ?? 0] = (glovoN[r.location_id ?? 0] ?? 0) + 1;
+  return {
+    month, made: new Date().toISOString(), locs,
+    c: comps.sort((a, b) => a.happened_on.localeCompare(b.happened_on) || a.id - b.id).map((c) => ({
+      id: c.id, l: c.location_id, ch: c.channel, d: c.happened_on, t: c.text, tp: topicsOf(c), s: c.solution, r: c.result, w: c.who, st: c.rating, x: c.external_id,
+      tk: c.taken_by ? nm.get(c.taken_by) ?? null : null, by: c.created_by ? nm.get(c.created_by) ?? null : null, ca: c.created_at, ra: c.resolved_at,
+    })),
+    app: app.map((r) => ({ l: r.location_id, d: r.rated_on, st: r.rating, t: r.comment, x: r.external_id })),
+    g: g.map((r) => ({ id: r.id, gn: r.gbp_name, l: r.location_id, d: r.published_at, st: r.rating, t: r.text, a: r.author, rp: r.reply, rpa: r.reply_at })),
+    glovo: glovo.filter((r) => String(r.text ?? "").trim()).sort((a, b) => a.rated_on.localeCompare(b.rated_on))
+      .map((r) => ({ l: r.location_id, d: r.rated_on, t: r.text, cid: r.complaint_id })),
+    glovo_n: Object.entries(glovoN).map(([l, n]) => ({ l: Number(l) || null, n })),
+    bolt: bolt.map((r) => ({ l: r.location_id, d: r.rated_at, st: r.rating, t: r.text, tg: r.tags, cid: r.complaint_id })),
+    prev: { c: prevC.map((c) => ({ l: c.location_id, ch: c.channel, tp: topicsOf(c) })), app: Object.values(prevApp) },
+    gm: (gm ?? []).map((x) => ({ l: x.location_id, m: x.month, total: x.total, nw: x.new_reviews, a: x.start_rating, b: x.end_rating })),
+    checks: (ck ?? []).map((x) => ({ l: x.location_id, m: x.month, n: x.checks })),
+  };
+}
+
+async function reportSend(u: User, month: string, pdf: string, caption: string) {
+  monthRange(month);
+  must(typeof pdf === "string" && pdf.length > 100 && pdf.length < 30_000_000, "Файл не сформувався");
+  const bytes = Uint8Array.from(atob(pdf), (ch) => ch.charCodeAt(0));
+  must(new TextDecoder().decode(bytes.slice(0, 5)) === "%PDF-", "Файл не сформувався");
+  const form = new FormData();
+  form.append("chat_id", String(u.tg_id));
+  form.append("caption", String(caption || `Відгуки за ${month}`).slice(0, 900));
+  form.append("document", new Blob([bytes], { type: "application/pdf" }), `vidguky-${month}.pdf`);
+  const res = await fetch(`https://api.telegram.org/bot${Deno.env.get("TELEGRAM_BOT_TOKEN")}/sendDocument`, { method: "POST", body: form });
+  const sent = (await res.json()).ok === true;
+  // The same file for downloading right in the app (Telegram downloadFile needs a link), kept in the private photos bucket.
+  const path = `reports/${u.tg_id}/vidguky-${month}-${Date.now()}.pdf`;
+  let url: string | null = null;
+  const up = await db.storage.from("photos").upload(path, bytes, { contentType: "application/pdf", upsert: true });
+  if (!up.error) url = (await db.storage.from("photos").createSignedUrl(path, 3600, { download: `vidguky-${month}.pdf` })).data?.signedUrl ?? null;
+  must(sent || url, "Не вдалося надіслати файл. Спершу відкрийте чат з ботом і натисніть «Старт».");
+  return { sent, url, name: `vidguky-${month}.pdf` };
 }
 
 // All survey answers and app remarks in one Excel file, sent to the asker in Telegram (owner 2026-10-27: a clean
@@ -420,6 +506,16 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
     case "export":
       await exportMonth(u, p.month);
       return { ok: true };
+    case "report_data":
+      return await reportData(u, String(p.month ?? ""));
+    case "report_ai": {
+      // The client builds the month's numbers from report_data; the AI writes the conclusions from them.
+      const facts = p.facts;
+      must(facts && typeof facts === "object" && JSON.stringify(facts).length < 200_000, "Немає даних для аналізу");
+      return { ai: await reportAnalysis(facts) };
+    }
+    case "report_send":
+      return await reportSend(u, String(p.month ?? ""), p.pdf, String(p.caption ?? ""));
 
     case "collabs": {
       const { data } = await db.from("collabs").select("*").order("happened_on", { ascending: false }).limit(200);
