@@ -69,6 +69,10 @@ jobs:
             out=$(curl -sS --retry 3 --retry-all-errors "https://$PROJECT_REF.supabase.co/functions/v1/bot?announce=site-howto-$who")
             echo "::notice title=Site howto $who::$out"
           done
+          for who in valya diana sofia; do
+            out=$(curl -sS --retry 3 --retry-all-errors "https://$PROJECT_REF.supabase.co/functions/v1/bot?announce=solve-howto-$who")
+            echo "::notice title=Solve howto $who::$out"
+          done
           out=$(curl -sS "https://$PROJECT_REF.supabase.co/functions/v1/bot?report=1")
           echo "::notice title=Morning report::$out"
           out=$(curl -sS "https://$PROJECT_REF.supabase.co/functions/v1/bot?sheet=1")

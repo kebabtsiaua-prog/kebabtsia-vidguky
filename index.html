@@ -635,7 +635,7 @@ function isAdmin(){return ME&&ME.user.role==="admin"}
 function isLocAdmin(){return ME&&ME.user.role==="loc_admin"}
 // who may write the solution on a complaint: staff everywhere; a location admin on app-rating complaints of their own points
 // (they see only their own points; Оля 2026-11-23: «Адмін не може додавати коментарі до відгуків які прийшли з додатку»)
-function canSolve(r){return isStaff()||(isLocAdmin()&&r.ch==="Оцінки в додатку")}
+function canSolve(r){return isStaff()||!!(ME&&r.by===ME.user.tg_id)||(isLocAdmin()&&r.ch==="Оцінки в додатку")}
 // A location admin with one location gets that location's page; with several, a list of their locations.
 function oneLoc(){return isLocAdmin()&&LOCS.length===1}
 var PHONE=window.matchMedia("(max-width:760px)");
@@ -1086,7 +1086,7 @@ function openAdd(preLoc){
     '<div><div class="lbl">Дата відгуку</div><input class="pick" type="date" id="aDate" value="'+A.date+'" max="'+ME.today+'"></div></div>'+
     '<div><div class="lbl">Канал <span class="req">*</span></div><div class="chs" id="aCh">'+chs.map(function(c){return '<button class="'+(A.ch===c?"on":"")+'" data-v="'+esc(c)+'">'+cb(c,1)+esc(c)+'</button>'}).join("")+'</div></div>'+
     '<div><div class="lbl">Суть проблеми <span class="req">*</span><span class="ai" id="aTxtAi" style="margin-left:auto" hidden>'+I("spark")+'зі скриншота</span></div><textarea id="aTxt" placeholder="Що сталося, як написав гість"></textarea><div class="tags" id="aTags"></div></div>'+
-    (isStaff()?'<div><div class="lbl">Рішення <span class="opt-n">· можна пізніше</span></div><textarea id="aSol" style="min-height:60px" placeholder="Якщо вже вирішили"></textarea></div>':"");
+    '<div><div class="lbl">Рішення <span class="opt-n">· можна пізніше</span></div><textarea id="aSol" style="min-height:60px" placeholder="Якщо вже вирішили"></textarea></div>';
   var foot='<span class="sp" id="aHint"></span><button class="btn2" data-close2>Скасувати</button><button class="btnk" id="aSave" disabled>Додати скаргу</button>';
   openPanel({id:"Нова скарга",title:"Додайте скриншоти, решту заповнить ШІ",body:body,foot:foot,mount:function(el){
     var b=el,locB=b.querySelector("#aLoc"),txt=b.querySelector("#aTxt"),save=b.querySelector("#aSave"),hint=b.querySelector("#aHint"),dt=b.querySelector("#aDate");
