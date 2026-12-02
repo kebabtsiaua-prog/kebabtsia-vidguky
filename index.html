@@ -91,6 +91,7 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .hn{color:var(--hint);font-size:12.5px;font-weight:500}
 .note{padding:0 16px 12px;font-size:12.5px;color:var(--hint)}
 .empty{padding:22px 16px;text-align:center;color:var(--hint);font-size:13.5px}
+.hint0{padding:8px 14px 2px;color:var(--hint);font-size:12.5px}
 
 /* KPI strip */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -707,7 +708,7 @@ function kpiStrip(arr){return '<div class="card kpis">'+arr.map(function(k){var 
 function bars(list,cls,attr){
   if(!list.length)return '<div class="empty">Скарг немає</div>';
   var m=Math.max.apply(null,list.map(function(x){return x[1]}))||1;
-  return '<div class="bars '+(cls||"")+'">'+list.map(function(x){var isCh=cls!=="topics";return '<button class="bar" '+attr+'="'+esc(x[0])+'"><span class="k">'+(isCh?cb(x[0],1):"")+'<span>'+esc(x[0])+'</span></span><span class="tr"><i style="width:'+Math.max(4,Math.round(x[1]/m*100))+'%;'+(isCh?"background:"+chColor(x[0]):"")+'"></i></span><span class="n num">'+x[1]+'</span></button>'}).join("")+'</div>';
+  return '<div class="bars '+(cls||"")+'">'+list.map(function(x){var isCh=cls!=="topics";return '<button class="bar" '+attr+'="'+esc(x[0])+'"><span class="k">'+(isCh?cb(x[0],1):"")+'<span>'+esc(x[0])+'</span></span><span class="tr"><i style="width:'+(x[1]?Math.max(4,Math.round(x[1]/m*100)):0)+'%;'+(isCh?"background:"+chColor(x[0]):"")+'"></i></span><span class="n num">'+x[1]+'</span></button>'}).join("")+'</div>';
 }
 function chart6(vals){var m=Math.max.apply(null,vals.concat([1]));return '<div class="chart"><div class="cbars">'+vals.map(function(v,i){return '<div class="cbar'+(i===5?" cur":"")+'"><b class="num">'+v+'</b><i style="height:'+Math.max(5,Math.round(v/m*80))+'%"></i></div>'}).join("")+'</div><div class="clbl">'+MSHORT.map(function(l){return '<span>'+l+'</span>'}).join("")+'</div></div>'}
 function gLine(vals){ // Google rating at the end of each of the 6 months
@@ -818,7 +819,9 @@ function renderHome(){
     var cc=count(cur,function(r){return r.ch}),tc=count(cur,function(r){return r.themes});
     var chl=Object.keys(cc).map(function(c){return [c,cc[c]]}).sort(function(a,b){return b[1]-a[1]}),thl=Object.keys(tc).map(function(t){return [t,tc[t]]}).sort(function(a,b){return b[1]-a[1]});
     var lim=Math.min(8,Math.max(chl.length,4));
-    h+='<div class="row r-6040"><div class="card fill"><div class="ch-h"><h2>Звідки скарги</h2><span class="hn">'+cur.length+'</span></div>'+bars(chl.slice(0,8),"","data-ch")+'</div>'+
+    // «Сайт» = operators' channel: always shown, so an empty month is visible too
+    chl=chl.slice(0,8);if(!cc["Сайт"])chl.push(["Сайт",0]);
+    h+='<div class="row r-6040"><div class="card fill"><div class="ch-h"><h2>Звідки скарги</h2><span class="hn">'+cur.length+'</span></div>'+bars(chl,"","data-ch")+(cc["Сайт"]?"":'<div class="hint0">Сайт: оператори за '+MNOM[5]+' не внесли жодної скарги</div>')+'</div>'+
        '<div class="card fill"><div class="ch-h"><h2>Про що скаржаться</h2><span class="hn">теми</span></div>'+(thl.length?bars(thl.slice(0,lim),"topics","data-topic"):'<div class="empty">Теми ще не визначені</div>')+'</div></div>';
   }
   if(LOCS.length>1){
@@ -1170,7 +1173,7 @@ var PDFLIB=null;
 function loadScript(src){return new Promise(function(ok,no){var s=document.createElement("script");s.charset="utf-8";s.src=src;s.onload=ok;s.onerror=function(){no(new Error("Не вдалося завантажити "+src))};document.head.appendChild(s)})}
 function fontB64(url){return fetch(url).then(function(r){if(!r.ok)throw new Error("Не вдалося завантажити шрифт");return r.arrayBuffer()}).then(function(b){var u=new Uint8Array(b),s="",i;for(i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)})}
 function pdfLib(){
-  if(!PDFLIB)PDFLIB=Promise.all([loadScript("vendor/pdfmake.min.js?v=0.2.10"),loadScript("report-pdf.js?v=6"),fontB64("fonts/Manrope-400.ttf"),fontB64("fonts/Manrope-700.ttf"),fontB64("fonts/Unbounded-700.ttf"),fontB64("fonts/NotoEmoji.ttf"),fontB64("img/logo-report.png")]).then(function(x){
+  if(!PDFLIB)PDFLIB=Promise.all([loadScript("vendor/pdfmake.min.js?v=0.2.10"),loadScript("report-pdf.js?v=7"),fontB64("fonts/Manrope-400.ttf"),fontB64("fonts/Manrope-700.ttf"),fontB64("fonts/Unbounded-700.ttf"),fontB64("fonts/NotoEmoji.ttf"),fontB64("img/logo-report.png")]).then(function(x){
     var vfs={"M400.ttf":x[2],"M700.ttf":x[3],"U700.ttf":x[4],"NotoEmoji.ttf":x[5]};
     var f=function(n,b){return {normal:n,bold:b,italics:n,bolditalics:b}};
     // Manrope («Body») for all text, readable at small sizes; Unbounded («UnbH») for headings and big numbers.
