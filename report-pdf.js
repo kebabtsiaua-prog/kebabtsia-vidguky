@@ -89,7 +89,8 @@
         s.text = s.rows.filter(hasText).length; s.comp = list.length; s.ok = list.filter(function (c) { return c.r; }).length;
         s.avg = s.noStars ? null : avg(s.rows); s.dist = dist; s.low = dist[1] + dist[2] + dist[3]; return s;
       });
-    Object.keys(F.chOf).filter(function (ch) { return FEEDS.indexOf(ch) < 0; }).sort(function (a, b) { return a.localeCompare(b, "uk"); }).forEach(function (ch) {
+    // «Сайт» (operators) is always listed, even with 0, so an empty month is visible
+    Object.keys(F.chOf).concat(F.chOf["Сайт"] ? [] : ["Сайт"]).filter(function (ch) { return FEEDS.indexOf(ch) < 0; }).sort(function (a, b) { return a.localeCompare(b, "uk"); }).forEach(function (ch) {
       var list = cs.filter(function (c) { return c.ch === ch; }); F.SRC.push({ name: ch, total: list.length, text: list.length, comp: list.length, ok: list.filter(function (c) { return c.r; }).length, manual: true });
     });
     F.totalReviews = F.SRC.reduce(function (s, x) { return s + x.total; }, 0); F.totalText = F.SRC.reduce(function (s, x) { return s + x.text; }, 0);
@@ -230,8 +231,8 @@
       layout: { hLineWidth: function () { return 0; }, vLineWidth: function () { return 0; }, fillColor: function () { return C.card; } }, margin: [0, 0, 0, 10], unbreakable: true };
   }
   function sourceManual(F, man) {
-    return { table: { widths: ["*"], body: [[{ stack: [{ text: "Instagram, Telegram та інші, що вносять вручну", style: "h2", margin: [0, 0, 0, 6] },
-      { text: man.map(function (s) { return s.name + ": " + sk(s.comp) + ", вирішено " + s.ok; }).join(" · ") + ". Тут рахуються лише скарги, які хтось вніс в апку, а не всі відгуки.", style: "small" }], margin: [14, 12, 14, 12] }]] },
+    return { table: { widths: ["*"], body: [[{ stack: [{ text: "Сайт, Instagram, Telegram та інші, що вносять вручну", style: "h2", margin: [0, 0, 0, 6] },
+      { text: man.map(function (s) { return s.name + ": " + sk(s.comp) + ", вирішено " + s.ok; }).join(" · ") + ". Тут рахуються лише скарги, які хтось вніс в апку, а не всі відгуки." + (man.some(function (s) { return s.name === "Сайт" && !s.comp; }) ? " З сайту оператори за місяць не внесли жодної скарги." : ""), style: "small" }], margin: [14, 12, 14, 12] }]] },
       layout: { hLineWidth: function () { return 0; }, vLineWidth: function () { return 0; }, fillColor: function () { return C.card; } }, margin: [0, 0, 0, 10], unbreakable: true };
   }
   function status(c) { return c.r ? { text: "вирішено", color: C.good } : c.tk ? { text: "в роботі", color: C.warn } : { text: "чекає", color: C.bad }; }
