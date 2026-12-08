@@ -10,7 +10,9 @@ function sendBoltReports() {
   const key = PropertiesService.getScriptProperties().getProperty("BOT_KEY");
   if (!key) throw new Error("Немає ключа: Project Settings → Script Properties → BOT_KEY");
   const label = GmailApp.getUserLabelByName(LABEL) || GmailApp.createLabel(LABEL);
-  const threads = GmailApp.search(`has:attachment filename:Ratings_and_Comments newer_than:7d -label:"${LABEL}"`);
+  // Gmail does not find these emails by the attachment's name (2026-12-08), so search by sender and subject.
+  const threads = GmailApp.search(`from:noreply@lookermail.com subject:"Ratings and Comments" has:attachment newer_than:8d -label:"${LABEL}"`);
+  console.log("Знайдено листів: " + threads.length);
   for (const t of threads) {
     let ok = true;
     for (const m of t.getMessages()) {
