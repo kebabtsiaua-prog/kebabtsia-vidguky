@@ -11,8 +11,7 @@ function sendBoltReports() {
   if (!key) throw new Error("Немає ключа: Project Settings → Script Properties → BOT_KEY");
   const label = GmailApp.getUserLabelByName(LABEL) || GmailApp.createLabel(LABEL);
   // Gmail does not find these emails by the attachment's name (2026-12-08), so search by sender and subject.
-  // 30 days back: an email missed while the script was off is still picked up; the label keeps each one from going twice.
-  const threads = GmailApp.search(`from:noreply@lookermail.com subject:"Ratings and Comments" has:attachment newer_than:30d -label:"${LABEL}"`);
+  const threads = GmailApp.search(`from:noreply@lookermail.com subject:"Ratings and Comments" has:attachment newer_than:8d -label:"${LABEL}"`);
   console.log("Знайдено листів: " + threads.length);
   for (const t of threads) {
     let ok = true;
