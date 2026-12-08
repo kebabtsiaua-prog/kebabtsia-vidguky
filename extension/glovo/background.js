@@ -44,8 +44,6 @@ async function send(csv, diag) {
     await chrome.storage.local.set({ sent: [h, ...sent].slice(0, 30), lastDay: today() });
     const days = (out.days ?? []).map((d) => d.split("-").reverse().slice(0, 2).join(".")).join(", ");
     await setStatus(`Звіт${days ? ` за ${days}` : ""} надіслано (відгуків: ${out.rows}, нових скарг: ${out.complaints}). Підсумок у боті.`, true);
-    if (autoTab !== null) chrome.tabs.remove(autoTab).catch(() => {});
-    autoTab = null;
   } else {
     await setStatus({
       nokey: "Вставте ключ від бота (команда /glovo_key).",

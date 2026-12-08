@@ -29,9 +29,10 @@ const named = (el) => [...el.attributes].some((a) => DOWNLOAD.test(a.value.trim(
 const said = (el) => DOWNLOAD.test(el.textContent.trim()) && ![...el.children].some((c) => DOWNLOAD.test(c.textContent.trim()));
 
 // The first «Завантажити» on the page is the newest report. On the reports page it is not a plain <button>.
-function findDownload() {
+function findDownloads() {
   const els = deepAll().filter((el) => el.tagName !== "SCRIPT" && el.tagName !== "STYLE" && visible(el));
-  return els.find(said) ?? els.find(named);
+  const byText = els.filter(said);
+  return byText.length ? byText : els.filter(named);
 }
 
 // What the page offers, so the developer can teach the extension the right button if the portal changes.
@@ -55,12 +56,14 @@ function snapshot() {
 chrome.runtime.onMessage.addListener((m, _sender, reply) => {
   if (m.type !== "auto") return;
   const started = Date.now();
+  // Every report on the page, newest first (owner 2026-12-08: «нехай вони самі шукають і знайдуть»): a day missed while
+  // the Mac was off is taken from the older rows. The bot skips orders it already has, so pressing them again is harmless.
   (function wait() {
-    const el = findDownload();
-    if (el) {
-      clicked = el.outerHTML.slice(0, 600);
-      el.click();
-      reply({ ...snapshot(), found: true, clicked });
+    const els = findDownloads().slice(0, 10);
+    if (els.length) {
+      clicked = els[0].outerHTML.slice(0, 600);
+      els.forEach((el, i) => setTimeout(() => el.click(), i * 4000));
+      setTimeout(() => reply({ ...snapshot(), found: true, clicked, pressed: els.length }), els.length * 4000);
     } else if (Date.now() - started > 30000) reply({ ...snapshot(), found: false });
     else setTimeout(wait, 1500);
   })();

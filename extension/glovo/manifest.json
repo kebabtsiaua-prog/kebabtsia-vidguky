@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Кебабця: відгуки Glovo і Bolt",
-  "version": "1.2",
+  "version": "1.3",
   "description": "Щовечора забирає відгуки з Glovo і Bolt і надсилає їх боту «Відгуки Кебабця».",
   "permissions": [
     "alarms",

@@ -298,23 +298,38 @@ export async function takeButtonFor(id: number) {
   return c ? alertKb(c, true) : undefined;
 }
 
-// Evening reminder to the owner (owner 2026-10-30: «ти просто будеш писати мені, що скинь файл»).
-// Sent once a day, and only while yesterday's report has not been forwarded yet.
+// Evening check of both feeds for the owner (owner 2026-10-30: «ти просто будеш писати мені, що скинь файл»;
+// 2026-12-08: «щоб вони самі себе перевіряли і шукали чи не пропустили»). The Chrome extension (Glovo, 18:50) and the
+// Gmail script (Bolt, hourly) fetch on their own and also retry older days; at 19:00 this lists every day of the last
+// 14 still missing, so only what they could not find is asked for. Sent once a day, and only when something is missing.
 export async function remindGlovo(today: string): Promise<Record<string, unknown>> {
-  const y = new Date(Date.parse(today) - 86400000).toISOString().slice(0, 10);
-  const { count } = await db.from("glovo_reviews").select("order_id", { count: "exact", head: true }).eq("rated_on", y);
-  if (count) return { ok: true, sent: 0, reason: "already imported" };
+  const day = (n: number) => new Date(Date.parse(today) - n * 86400000).toISOString().slice(0, 10);
+  const since = day(14);
+  const { data: g } = await db.from("glovo_reviews").select("rated_on").gte("rated_on", since).lt("rated_on", today);
+  const { data: b } = await db.from("bolt_reviews").select("rated_at").gte("rated_at", `${since}T00:00:00Z`);
+  const kyivDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Kyiv" }).format(new Date(iso));
+  const haveG = new Set((g ?? []).map((r) => r.rated_on));
+  const haveB = new Set((b ?? []).map((r) => kyivDay(r.rated_at)));
+  const days = Array.from({ length: 14 }, (_, i) => day(14 - i)); // oldest first, up to yesterday
+  // Bolt's file for a day comes at about 13:00 the next day, so by 19:00 yesterday's should be there too.
+  const missG = days.filter((d) => !haveG.has(d));
+  const missB = days.filter((d) => d >= "2026-11-09" && !haveB.has(d)); // Bolt sends files since 9.11
+  if (!missG.length && !missB.length) return { ok: true, sent: 0, reason: "nothing missing" };
   const key = `glovo-remind-${today}`;
-  const { error: dup } = await db.from("bot_announcements").insert({ key, info: {} });
-  if (dup) return { ok: true, sent: 0, reason: "already sent today" };
+  const { error: dup } = await db.from("bot_announcements").insert({ key, info: { glovo: missG, bolt: missB } });
+  if (dup) return { ok: true, sent: 0, reason: "already sent today", glovo: missG, bolt: missB };
   const owner = await ownerId();
   if (!owner) return { ok: false, sent: 0, reason: "no owner" };
+  const dm = (d: string) => d.slice(8, 10) + "." + d.slice(5, 7);
+  const lines = ["📥 <b>Не вистачає звітів</b>", ""];
+  if (missG.length) lines.push(`<b>Glovo:</b> ${missG.map(dm).join(", ")}`);
+  if (missB.length) lines.push(`<b>Bolt:</b> ${missB.map(dm).join(", ")}`);
+  lines.push("", "Розширення і скрипт пошти вже шукали їх самі і не знайшли. Перешліть сюди файл за ці дні: Glovo — зі звітів Glovo («Завантажити»), Bolt — з листа «Ratings and Comments».");
   const r = await tg("sendMessage", {
-    chat_id: owner, parse_mode: "HTML",
-    text: "📥 <b>Звіт Glovo «Відгуки щодня» готовий</b>\n\nВідкрийте звіти Glovo, натисніть «Завантажити» біля верхнього звіту і перешліть файл сюди. Я сам розберу відгуки по точках.",
-    reply_markup: { inline_keyboard: [[{ text: "Відкрити звіти Glovo", url: GLOVO_REPORTS }]] },
+    chat_id: owner, parse_mode: "HTML", text: lines.join("\n"),
+    reply_markup: missG.length ? { inline_keyboard: [[{ text: "Відкрити звіти Glovo", url: GLOVO_REPORTS }]] } : undefined,
   });
-  return { ok: !!r?.ok, sent: r?.ok ? 1 : 0 };
+  return { ok: !!r?.ok, sent: r?.ok ? 1 : 0, glovo: missG, bolt: missB };
 }
 
 // One report a day for the owner, Роман and Юра (owner 2026-10-30): Glovo and Bolt complaints added yesterday and
