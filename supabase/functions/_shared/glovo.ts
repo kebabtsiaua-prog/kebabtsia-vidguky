@@ -303,6 +303,10 @@ export async function takeButtonFor(id: number) {
 // Gmail script (Bolt, hourly) fetch on their own and also retry older days; at 19:00 this lists every day of the last
 // 14 still missing, so only what they could not find is asked for. Sent once a day, and only when something is missing.
 export async function remindGlovo(today: string): Promise<Record<string, unknown>> {
+  // Only from 19:00 Kyiv: before that yesterday's Glovo (18:50) and Bolt (~13:00) are not due yet, and a run at night
+  // (GitHub's schedule came 9 hours late on 2026-12-09) listed them as missing and used up the day's message.
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Kyiv", hour: "2-digit", hourCycle: "h23" }).format(new Date()));
+  if (hour < 19) return { ok: true, sent: 0, reason: "before 19:00 Kyiv" };
   const day = (n: number) => new Date(Date.parse(today) - n * 86400000).toISOString().slice(0, 10);
   const since = day(14);
   const { data: g } = await db.from("glovo_reviews").select("rated_on").gte("rated_on", since).lt("rated_on", today);
@@ -315,7 +319,7 @@ export async function remindGlovo(today: string): Promise<Record<string, unknown
   const missG = days.filter((d) => !haveG.has(d));
   const missB = days.filter((d) => d >= "2026-11-09" && !haveB.has(d)); // Bolt sends files since 9.11
   if (!missG.length && !missB.length) return { ok: true, sent: 0, reason: "nothing missing" };
-  const key = `glovo-remind-${today}`;
+  const key = `feeds-check-${today}`;
   const { error: dup } = await db.from("bot_announcements").insert({ key, info: { glovo: missG, bolt: missB } });
   if (dup) return { ok: true, sent: 0, reason: "already sent today", glovo: missG, bolt: missB };
   const owner = await ownerId();
