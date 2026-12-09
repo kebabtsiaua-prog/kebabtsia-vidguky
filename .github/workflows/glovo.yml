@@ -3,9 +3,8 @@
 # The bot skips it when yesterday's report was already forwarded.
 name: Нагадування про звіт Glovo
 
+# The schedule moved to the database (pg_cron «feeds-check-19»): GitHub ran it up to 9 hours late. Run by hand only.
 on:
-  schedule:
-    - cron: "0 17 * * *"
   workflow_dispatch:
 
 jobs:
