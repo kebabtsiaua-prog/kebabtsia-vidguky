@@ -490,11 +490,12 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
     case "save": {
       if (!isStaff(u)) {
         // whoever added a complaint writes its solution (owner 2026-12-02: «треба щоб всі могли … оператори»);
-        // a location admin also on app-rating complaints of their own points (Оля 2026-11-23)
-        const { data: c } = await db.from("complaints").select("location_id,channel,created_by").eq("id", p.id).maybeSingle();
+        // a location admin on any complaint of their own points, whatever the channel: app ratings, Glovo, Bolt…
+        // (Оля 2026-11-23 for app ratings; owner 2026-12-11: «всі адміни на такі ситуації матимуть можливість писати»)
+        const { data: c } = await db.from("complaints").select("location_id,created_by").eq("id", p.id).maybeSingle();
         must(c && (c.created_by === u.tg_id ||
-          (u.role === "loc_admin" && c.channel === "Оцінки в додатку" && (ownLocations(u) ?? []).includes(c.location_id))),
-          "Рішення до цієї скарги записує той, хто її додав, або комунікаційник");
+          (u.role === "loc_admin" && (ownLocations(u) ?? []).includes(c.location_id))),
+          "Рішення до цієї скарги записує той, хто її додав, адмін точки або комунікаційник");
       }
       const solution = String(p.solution ?? "").trim();
       must(solution && RESULTS.includes(p.result), "Запишіть рішення і виберіть результат");

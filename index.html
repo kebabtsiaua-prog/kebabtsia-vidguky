@@ -635,7 +635,8 @@ function isAdmin(){return ME&&ME.user.role==="admin"}
 function isLocAdmin(){return ME&&ME.user.role==="loc_admin"}
 // who may write the solution on a complaint: staff everywhere; a location admin on app-rating complaints of their own points
 // (they see only their own points; Оля 2026-11-23: «Адмін не може додавати коментарі до відгуків які прийшли з додатку»)
-function canSolve(r){return isStaff()||!!(ME&&r.by===ME.user.tg_id)||(isLocAdmin()&&r.ch==="Оцінки в додатку")}
+// a location admin writes the solution on any complaint of their own points, whatever the channel (owner 2026-12-11: Glovo, Bolt too)
+function canSolve(r){return isStaff()||!!(ME&&r.by===ME.user.tg_id)||isLocAdmin()}
 // A location admin with one location gets that location's page; with several, a list of their locations.
 function oneLoc(){return isLocAdmin()&&LOCS.length===1}
 var PHONE=window.matchMedia("(max-width:760px)");
