@@ -661,6 +661,17 @@ const ANNOUNCE: Record<string, { who: RegExp; roles?: string[]; set?: string; te
       "Тетяно, дякуємо, що написали! Криву Липу прибрали з ваших точок, сповіщень і нагадувань звідти більше не буде. Інші ваші точки лишаються як були.",
     ].join("\n"),
   },
+  // Тетяна (admin of УПА 73, Ольги, Вікторія Гарденс) asked why she can't write a solution on a Glovo complaint and
+  // whether she must phone app guests herself (owner 2026-12-11: «напиши їй в боті те повідомлення»).
+  "solve-all-tetiana": {
+    who: /^(tetiana|tetyana|tatiana|тетяна|таня)(?![а-яіїєґa-z])/i,
+    roles: ["loc_admin"],
+    text: [
+      "Тетяно, виправили: тепер рішення можна записати і на скаргах з Glovo, не тільки на оцінках з додатку.",
+      "",
+      "Дзвонити кожному гостю з додатку не обов'язково. У полі «Рішення» коротко пишіть, що зробили на точці: розібралися з кухарем, перевірили камеру, гостю подзвонили чи ні. У «Результаті» оберіть, чим усе закінчилось. Якщо з гостем говорила комунікаційниця, позначте її у «Хто вів комунікацію».",
+    ].join("\n"),
+  },
 };
 // GET ?feedback_invite=1 (owner 2026-12-01): one message to everyone with access — write your remarks with the button,
 // with the two remarks we have just fixed as examples. Once per person (bot_announcements feedback-invite-<tg_id>); not to the owner.

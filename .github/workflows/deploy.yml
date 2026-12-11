@@ -73,6 +73,8 @@ jobs:
             out=$(curl -sS --retry 3 --retry-all-errors "https://$PROJECT_REF.supabase.co/functions/v1/bot?announce=solve-howto-$who")
             echo "::notice title=Solve howto $who::$out"
           done
+          out=$(curl -sS --retry 3 --retry-all-errors "https://$PROJECT_REF.supabase.co/functions/v1/bot?announce=solve-all-tetiana")
+          echo "::notice title=Solve all tetiana::$out"
           out=$(curl -sS "https://$PROJECT_REF.supabase.co/functions/v1/bot?report=1")
           echo "::notice title=Morning report::$out"
           out=$(curl -sS "https://$PROJECT_REF.supabase.co/functions/v1/bot?sheet=1")
