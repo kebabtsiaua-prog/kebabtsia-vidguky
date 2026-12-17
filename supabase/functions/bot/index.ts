@@ -33,6 +33,7 @@ type Draft = {
 
 const PAGE = 10;
 const openApp = { text: "📊 Відкрити апку", web_app: { url: APP_URL } };
+const googleApp = { text: "📍 Відкрити Google-кабінет", web_app: { url: `${APP_URL}?tab=google` } };
 const startBtn = (u: SurveyUser) => ({ text: setOf(u) === "tour" ? "Почати екскурсію" : "Почати", web_app: { url: APP_URL } });
 async function tellOwner(text: string, about: number) {
   const id = await ownerId();
@@ -141,6 +142,17 @@ async function onMessage(msg: any) {
       if (code && setOf(su) === "tour") await tellOwner(`👋 ${esc(u.name)} відкрив бота й отримав привітання та екскурсію.`, u.tg_id);
       return;
     }
+    if (u.role === "google") {
+      await tg("sendMessage", {
+        chat_id: chat, parse_mode: "HTML",
+        text: `Вітаю, ${esc(u.name)}! Ваша роль: <b>${ROLES[u.role]}</b>.\n\n` +
+          "В апці вам відкрито розділ Google: статистика й сторінки всіх точок, публікації (новини й акції одразу на всі або вибрані точки), фото, графік і опис у Google.\n\n" +
+          "Натисніть кнопку нижче, щоб відкрити.",
+        reply_markup: { inline_keyboard: [[googleApp]] },
+      });
+      if (code) await tellOwner(`👋 ${esc(u.name)} відкрив бота: доступ «${ROLES[u.role]}» (тільки розділ Google).`, u.tg_id);
+      return;
+    }
     await tg("sendMessage", {
       chat_id: chat,
       parse_mode: "HTML",
@@ -178,6 +190,11 @@ async function onMessage(msg: any) {
       await tg("sendMessage", { chat_id: owner.tg_id, parse_mode: "HTML", text: `💬 <b>Зауваження до апки</b> від ${esc(u.name)}` }).catch(console.error);
       await tg("copyMessage", { chat_id: owner.tg_id, from_chat_id: chat, message_id: msg.message_id }).catch(console.error);
     }
+    return;
+  }
+  // Role «google» (Валентин): no complaints through the bot, only the Google section of the app.
+  if (u.role === "google") {
+    await tg("sendMessage", { chat_id: chat, text: "Ваш доступ: розділ Google в апці (точки, фото, публікації, графік). Скарги тут не приймаються.", reply_markup: { inline_keyboard: [[googleApp]] } });
     return;
   }
   // A reply to a Google review, typed after «✍️ Відповісти».

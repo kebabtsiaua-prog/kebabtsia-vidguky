@@ -313,6 +313,7 @@ async function setLocs(tgId: number, ids: number[]) {
   await db.from("user_locations").insert(ids.map((location_id) => ({ tg_id: tgId, location_id })));
 }
 
+const GOOGLE_ROLE_ACTIONS = ["g_overview", "g_loc", "g_posts", "g_post_save", "g_post_retry", "g_post_delete", "g_media", "g_photo", "g_profiles", "g_hours", "g_profile_set", "g_refresh"];
 const GRANT_ONLY = "Доступ дають тільки власник, Роман і Юра";
 
 // deno-lint-ignore no-explicit-any
@@ -320,6 +321,11 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
   const su = u as SurveyUser;
   // Until the survey and the tour are done, only they are open (owner 2026-10-24).
   if (locked(su) && !["me", "locs_pick", "survey_save", "survey_finish", "tour_done"].includes(a)) throw new Fail("Спершу пройдіть знайомство з апкою");
+  // Role «google» (Валентин, owner 2026-12-17): the Google cabinet only — no complaints, no review replies, no AI, no settings.
+  if (u.role === "google") {
+    if (a === "data") return { month: p.month, locations: await activeLocations(), items: [], counts: {}, google: [], checks: [], app: {}, who: [], people: {} };
+    if (!["me", ...GOOGLE_ROLE_ACTIONS].includes(a)) throw new Fail("Немає доступу");
+  }
   switch (a) {
     case "me":
       return { user: u, roles: ROLES, channels: channelsFor(u.role), allChannels: CHANNELS, topics: TOPICS, results: RESULTS, bot: await botUsername(), today: kyivToday(), survey: await surveyState(su) };

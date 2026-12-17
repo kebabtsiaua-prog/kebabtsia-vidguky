@@ -822,25 +822,27 @@ async function uploadPhoto(u: User, p: any) {
 // deno-lint-ignore no-explicit-any
 export async function gcabAction(u: User, a: string, p: any): Promise<unknown> {
   const admin = u.role === "admin", staff = admin || u.role === "comms";
+  // the «google» role (Валентин) runs the content side: statistics, points, posts, photos, hours and description
+  const content = admin || u.role === "google";
   const ids = (x: unknown) => (Array.isArray(x) ? x : []).map(Number).filter(Number.isInteger);
   switch (a) {
     case "g_overview":
-      must(admin, "Немає доступу");
+      must(content, "Немає доступу");
       return await overview(String(p.month ?? kyivToday().slice(0, 7)));
     case "g_loc":
-      must(admin, "Немає доступу");
+      must(content, "Немає доступу");
       return await locPage(Number(p.id), String(p.month ?? kyivToday().slice(0, 7)));
     case "g_variants":
       must(staff, "Немає доступу");
       return { variants: await variants(Number(p.key)) };
     case "g_posts":
-      must(admin, "Немає доступу");
+      must(content, "Немає доступу");
       return await postsList();
     case "g_post_save":
-      must(admin, "Немає доступу");
+      must(content, "Немає доступу");
       return await savePost(u, p);
     case "g_post_retry": {
-      must(admin, "Немає доступу");
+      must(content, "Немає доступу");
       const pid = Number(p.post_id);
       await db.from("google_post_targets").update({ state: "waiting", error: null, gname: null, told_at: null }).eq("post_id", pid).in("location_id", ids(p.location_ids)).in("state", ["error", "REJECTED"]);
       await db.from("google_posts").update({ status: "scheduled", publish_at: new Date().toISOString() }).eq("id", pid);
@@ -848,7 +850,7 @@ export async function gcabAction(u: User, a: string, p: any): Promise<unknown> {
       return (await postsList()).find((x) => x.id === pid);
     }
     case "g_post_delete": {
-      must(admin, "Немає доступу");
+      must(content, "Немає доступу");
       const pid = Number(p.post_id);
       const token = await accessToken();
       const { data: t } = await db.from("google_post_targets").select("location_id,gname").eq("post_id", pid);
@@ -868,24 +870,24 @@ export async function gcabAction(u: User, a: string, p: any): Promise<unknown> {
       return { ok: true, removed };
     }
     case "g_media": {
-      must(admin, "Немає доступу");
+      must(content, "Немає доступу");
       const { data } = await db.from("google_media").select("*");
       const { data: up } = await db.from("google_uploads").select("*").order("created_at", { ascending: false }).limit(20);
       return { media: data ?? [], uploads: up ?? [] };
     }
     case "g_photo":
-      must(admin, "Немає доступу");
+      must(content, "Немає доступу");
       return await uploadPhoto(u, p);
     case "g_profiles": {
-      must(admin, "Немає доступу");
+      must(content, "Немає доступу");
       const { data } = await db.from("google_profile").select("*");
       return data ?? [];
     }
     case "g_hours":
-      must(admin, "Немає доступу");
+      must(content, "Немає доступу");
       return await setHours(ids(p.location_ids), String(p.date ?? ""), !!p.closed, String(p.open ?? ""), String(p.close ?? ""));
     case "g_profile_set":
-      must(admin, "Немає доступу");
+      must(content, "Немає доступу");
       return await setProfile(ids(p.location_ids), p.field === "website" ? "website" : "description", String(p.value ?? ""));
     case "g_ai": {
       must(admin, "Немає доступу");
@@ -915,7 +917,7 @@ export async function gcabAction(u: User, a: string, p: any): Promise<unknown> {
     }
     case "g_refresh": {
       // The admin asks for fresh data now (photos and profiles; statistics come once a day from Google anyway).
-      must(admin, "Немає доступу");
+      must(content, "Немає доступу");
       const token = await accessToken();
       must(token, "Google не підключено");
       const deadline = Date.now() + 50000;

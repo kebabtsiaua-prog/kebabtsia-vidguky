@@ -782,6 +782,8 @@ function mNum(mk){return +mk.slice(5,7)-1}
 function setWindow(mk){MK=[];for(var i=5;i>=0;i--)MK.push(shiftMk(mk,-i));MNOM=MK.map(function(k){return NOM[mNum(k)]});MLOC=MK.map(function(k){return LOC_[mNum(k)]});MSHORT=MK.map(function(k){return SHORT[mNum(k)]});MGEN=MK.map(function(k){return GEN[mNum(k)]})}
 function isStaff(){return ME&&(ME.user.role==="admin"||ME.user.role==="comms")}
 function isAdmin(){return ME&&ME.user.role==="admin"}
+// Google content (Валентин, owner 2026-12-17): only the Google cabinet — statistics, points, posts, photos, hours; no complaints, no replies
+function isGoogle(){return ME&&ME.user.role==="google"}
 function isLocAdmin(){return ME&&ME.user.role==="loc_admin"}
 // who may write the solution on a complaint: staff everywhere; a location admin on app-rating complaints of their own points
 // (they see only their own points; Оля 2026-11-23: «Адмін не може додавати коментарі до відгуків які прийшли з додатку»)
@@ -912,6 +914,7 @@ function oldestFirst(a,b){return age(b)-age(a)||a.id-b.id}
 
 // ================= page frame =================
 function tabsFor(){
+  if(isGoogle())return [["google","Google","star"]];
   if(oneLoc())return [["loc","Точка","pin"],["queue","Скарги","inbox"]];
   if(isLocAdmin())return [["locs","Мої точки","pin"],["queue","Скарги","inbox"]];
   var t=[["home","Огляд","grid"],["queue","Скарги","inbox"],["locs","Точки","pin"]];
@@ -923,12 +926,13 @@ function openCount(){return inM(5).filter(isOpen).length}
 function side(){
   var on=S.loc&&!oneLoc()?"locs":S.tab,n=openCount();
   return '<aside class="side"><div class="brand"><img class="lh-l" src="img/logo-h.png" alt="Кебабця"><img class="lh-d" src="img/logo-h-dark.png" alt="Кебабця"><span>Скарги гостей</span></div>'+
-  '<button class="new" data-add>'+I("plus")+'Нова скарга</button>'+
+  (isGoogle()?"":'<button class="new" data-add>'+I("plus")+'Нова скарга</button>')+
   tabsFor().map(function(x){return '<button class="nv'+(x[0]===on?" on":"")+'" data-tab="'+x[0]+'">'+I(x[2])+x[1]+(x[0]==="queue"&&n?'<span class="cnt">'+n+'</span>':"")+'</button>'+(x[0]==="google"&&on==="google"&&gxOn()?gxSide():"")}).join("")+
   '<div class="grow"></div>'+(isAdmin()?'<button class="nv" data-settings>'+I("cog")+'Налаштування</button>':"")+
   '<div class="me"><div class="ava">'+esc(initials(ME.user.name))+'</div><div><b>'+esc(ME.user.name)+'</b><span>'+esc(ME.roles[ME.user.role]||"")+'</span></div></div></aside>';
 }
 function tabbar(){
+  if(isGoogle())return ""; // the Google strip under the title is the whole navigation
   var t=tabsFor(),on=S.loc&&!oneLoc()?"locs":S.tab,n=openCount();
   var it=t.slice(0,2).concat([["add"]]).concat(t.length>2?[t[2]]:[]).concat([["more","Ще","more"]]);
   return '<nav class="tabbar ph-only" style="grid-template-columns:repeat('+it.length+',1fr)">'+it.map(function(x){
@@ -1155,7 +1159,10 @@ var GXCTA=[["","Без кнопки"],["ORDER","Замовити онлайн"],
 var GXCAT=[["FOOD_AND_DRINK","Їжа і напої"],["INTERIOR","Інтерʼєр"],["EXTERIOR","Фасад"],["TEAMS","Команда"],["MENU","Меню"],["COVER","Обкладинка"],["LOGO","Логотип"],["ADDITIONAL","Інше"]];
 var GXSTATE={LIVE:["done","опубліковано"],PROCESSING:["open","на перевірці"],REJECTED:["late","відхилено"],error:["late","помилка"],waiting:["plan","чекає"],deleted:["plan","видалено"]};
 var GXJOB={reviews:["Відгуки","кожні 10 хвилин"],metrics:["Статистика (перегляди, маршрути, дзвінки)","щодня о 07:00, Google дає дані із затримкою 3–4 дні"],keywords:["Пошукові слова","раз на місяць, 5-го числа"],media:["Фото","щодня о 07:00"],profile:["Графік і опис","щодня о 07:00"],posts:["Публікації","кожні 10 хвилин"],weekly:["Тижневий підсумок у бот","понеділок о 09:00"]};
-function gxOn(){return isAdmin()}
+function gxOn(){return isAdmin()||isGoogle()}
+var GX_GOOGLE=["home","locs","loc","pub","foto","prof"];
+function gxAllowed(v){return !isGoogle()||GX_GOOGLE.indexOf(v)>=0}
+function gxViews(){return GXV.filter(function(x){return gxAllowed(x[0])})}
 function gxGet(key,action,args){
   var c=GX.cache[key];if(c&&c.data!==undefined)return c.data;
   if(!c){GX.cache[key]={};api(action,args).then(function(x){if(!GX.cache[key])return;GX.cache[key].data=x;if(S.tab==="google")render()}).catch(function(e){if(!GX.cache[key])return;GX.cache[key].err=e.message;if(S.tab==="google")render()})}
@@ -1180,9 +1187,9 @@ function gxEnsureLocs(cb){var l=gxLocsList();if(l.length){cb(l);return}var k="ov
 function gxCity(l){return l.city||String(l.name).split(",")[0]}
 
 // ---- frame ----
-function gxSide(){return '<div class="nsub">'+GXV.map(function(x){var on=GX.v===x[0]||(x[0]==="locs"&&GX.v==="loc");return '<button class="'+(on?"on":"")+'" data-gx="'+x[0]+'">'+x[1]+(x[0]==="rev"&&greviews?gxWaitCnt():"")+'</button>'}).join("")+'</div>'}
+function gxSide(){return '<div class="nsub">'+gxViews().map(function(x){var on=GX.v===x[0]||(x[0]==="locs"&&GX.v==="loc");return '<button class="'+(on?"on":"")+'" data-gx="'+x[0]+'">'+x[1]+(x[0]==="rev"&&greviews?gxWaitCnt():"")+'</button>'}).join("")+'</div>'}
 function gxWaitCnt(){var n=(greviews||[]).filter(gWaiting).length;return n?'<span class="cnt">'+n+'</span>':""}
-function gxSub(){return '<div class="gx-sub">'+GXV.map(function(x){var on=GX.v===x[0]||(x[0]==="locs"&&GX.v==="loc");return '<button class="'+(on?"on":"")+'" data-gx="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'}
+function gxSub(){return '<div class="gx-sub">'+gxViews().map(function(x){var on=GX.v===x[0]||(x[0]==="locs"&&GX.v==="loc");return '<button class="'+(on?"on":"")+'" data-gx="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'}
 function gxHead(title,sub,right,noMonth,crumb){
   var h=head(title,sub,null,right,noMonth);
   if(crumb)h=h.replace('<div class="ph lp-only"><div class="tt">','<div class="ph lp-only"><div class="tt"><div class="crumb"><button data-gx="'+crumb[0]+'">'+esc(crumb[1])+'</button>'+I("right")+'</div>');
@@ -1191,6 +1198,7 @@ function gxHead(title,sub,right,noMonth,crumb){
 function renderGoogle(){
   if(!gxOn())return renderGReviews();
   // A page that fails to draw shows what broke instead of «Завантаження…» forever.
+  if(!gxAllowed(GX.v))GX.v="home";
   try{return ({home:gxHome,locs:gxLocs,loc:gxLoc,rev:gxRev,pub:gxPub,foto:gxFoto,prof:gxProf,ai:gxAi,set:gxSet}[GX.v]||gxHome)()}
   catch(e){console.error(e);return gxHead("Google","",null,true)+'<div class="card"><div class="empty">Сторінка не відкрилась: '+esc(e.message)+'. Надішліть цей текст розробнику.</div></div>'}
 }
@@ -1235,6 +1243,7 @@ function gxHome(){
   if(oldph.length)hot.push([oldph.length,"профілів без нових фото понад 2 місяці","свіжі фото піднімають профіль у пошуку","foto","Завантажити"]);
   var bad=o.jobs.filter(function(j){return j.fails>0});
   if(bad.length)hot.push([bad.length,"оновлення з помилкою",bad.map(function(j){return (GXJOB[j.job]||[j.job])[0]}).join(", "),"set","Деталі"]);
+  hot=hot.filter(function(x){return gxAllowed(x[3].split(":")[0])});
   var hotH='<div class="gx-hot"><h2>Що потребує уваги</h2>'+(hot.length?hot.slice(0,6).map(function(x){return '<button class="r" data-gx="'+x[3]+'"><span class="n">'+x[0]+'</span><span class="t">'+esc(x[1])+'<span>'+esc(x[2])+'</span></span><span class="go">'+x[4]+' →</span></button>'}).join(""):'<div class="ok">Усе спокійно: на відгуки відповіли, профілі заповнені.</div>')+'</div>';
   h+='<div class="gx-grid">'+gxChart(o,"views","Перегляди профілів")+hotH+'</div>';
   // top locations
@@ -1318,6 +1327,7 @@ function gxLoc(){
     (kw.length?kw.map(function(k){var v=k.impressions!=null?k.impressions:k.below;return '<div class="gx-kw"><span class="k">'+esc(k.keyword)+'</span><span class="bar"><i style="width:'+(v/km*100)+'%"></i></span><span class="v">'+(k.impressions!=null?fmtN(k.impressions):"< "+k.below)+'</span></div>'}).join(""):'<div class="empty">Google ще не дав пошукових слів. Вони приходять раз на місяць.</div>')+'</div>';
   var revH='<div class="card"><div class="ch-h"><h2>Останні відгуки</h2><button class="lk" data-gx-revloc="'+L.id+'">Усі'+I("right")+'</button></div><div class="list">'+
     (o.reviews.length?o.reviews.slice(0,8).map(function(r){return gRow(Object.assign({loc:L.name},r))}).join(""):'<div class="empty">Відгуків ще немає</div>')+'</div></div>';
+  if(isGoogle())revH=revH.replace(/<button class="lk" data-gx-revloc="\d+">.*?<\/button>/,"").replace(/ data-grev="\d+"/g,"").replace(/<span class="chip[^"]*"[^>]*>Скарга №\d+<\/span>/g,"");
   h+='<div class="gx-grid">'+revH+kwH+'</div>';
   var postH='<div class="card"><div class="ch-h"><h2>Публікації</h2><button class="lk" data-gx="pub">Усі'+I("right")+'</button></div>'+
     (o.posts.length?o.posts.slice(0,5).map(function(p){var s=GXSTATE[p.state]||["plan",p.state];return '<div class="gx-row"><span class="b">'+esc(String(p.summary||"").slice(0,70))+'<div class="m">'+(GXTOPIC[p.topic]||"")+(p.sent_at?' · '+dLong(p.sent_at):"")+'</div></span><span class="pill '+s[0]+'">'+s[1]+'</span></div>'}).join(""):'<div class="empty">Постів ще не було</div>')+'</div>';
@@ -1374,7 +1384,7 @@ function gxPub(){
   var key="pub",list=gxGet(key,"g_posts");
   var h=gxHead("Google · Публікації","Один пост одразу на всі або вибрані точки. Google перевіряє пост до кількох годин",'<button class="btnk btna" data-gx-new>'+I("plus")+'Новий пост</button>',true);
   if(!list)return h+gxWait(key);
-  h+='<div class="card"><div class="ch-h"><h2>Усі пости</h2><span class="hn">'+list.length+'</span></div>'+
+  h+='<div class="card"><div class="ch-h"><h2>Усі пости</h2><span class="hn lp-only">'+list.length+'</span><button class="lk ph-only" data-gx-new>'+I("plus")+'Новий пост</button></div>'+
     (list.length?list.map(function(p){
       var c={};p.targets.forEach(function(t){c[t.state]=(c[t.state]||0)+1});
       var st=Object.keys(c).map(function(k){var s=GXSTATE[k]||["plan",k];return '<span class="pill '+s[0]+'">'+s[1]+' '+c[k]+'</span>'}).join("");
@@ -1471,7 +1481,7 @@ function gxFoto(){
   if(!o||!ov)return h+gxWait(o?"ov:"+S.mk:key);
   var by={};o.media.forEach(function(m){by[m.location_id]=m});
   var ph=PHONE.matches,rows=ov.locs.slice().sort(function(a,b){var x=by[a.id],y=by[b.id];return (x?x.total:-1)-(y?y.total:-1)});
-  h+='<div class="card"><div class="ch-h"><h2>Фото на точках</h2><span class="hn">спершу ті, де фото найменше</span></div><div class="gx-scroll"><table class="gx-tbl'+(ph?" ph-cards":"")+'"><thead><tr><th>Точка</th><th class="n">Фото</th><th class="n">Від гостей</th><th>Логотип</th><th>Обкладинка</th><th>Останнє фото</th><th>Нові фото</th></tr></thead><tbody>'+
+  h+='<div class="card"><div class="ch-h"><h2>Фото на точках</h2><span class="hn lp-only">спершу ті, де фото найменше</span><button class="lk ph-only" data-gx-upload>'+I("plus")+'Завантажити фото</button></div><div class="gx-scroll"><table class="gx-tbl'+(ph?" ph-cards":"")+'"><thead><tr><th>Точка</th><th class="n">Фото</th><th class="n">Від гостей</th><th>Логотип</th><th>Обкладинка</th><th>Останнє фото</th><th>Нові фото</th></tr></thead><tbody>'+
     rows.map(function(l){var m=by[l.id];if(!m)return '<tr><td class="first"><div class="nm">'+esc(shortLoc(l.name))+'</div><div class="s2">'+esc(gxCity(l))+'</div></td><td colspan="6" class="muted">ще не перевірено</td></tr>';
       var d=gxDays(m.last_upload);
       return '<tr><td class="first"><div class="nm">'+esc(shortLoc(l.name))+'</div><div class="s2">'+esc(gxCity(l))+'</div></td><td class="n" data-l="Фото">'+m.total+'</td><td class="n" data-l="Від гостей">'+m.customers+'</td>'+
@@ -1613,13 +1623,13 @@ function gxSaveSettings(btn){
 app.addEventListener("click",function(e){
   if(S.tab!=="google")return;
   var t=e.target,b;
-  if((b=t.closest("[data-gx]"))){var v=b.dataset.gx.split(":");GX.v=v[0];if(v[1])GX.sort=v[1];window.scrollTo(0,0);render();return}
+  if((b=t.closest("[data-gx]"))){var v=b.dataset.gx.split(":");if(!gxAllowed(v[0]))return;GX.v=v[0];if(v[1])GX.sort=v[1];window.scrollTo(0,0);render();return}
   if((b=t.closest("[data-gxloc]"))){GX.loc=+b.dataset.gxloc;GX.v="loc";window.scrollTo(0,0);render();return}
   if((b=t.closest("[data-gx-sort]"))){GX.sort=b.dataset.gxSort;render();return}
   if((b=t.closest("[data-gx-star]"))){GX.rstar=b.dataset.gxStar;render();return}
   if((b=t.closest("[data-gx-days]"))){GX.rdays=+b.dataset.gxDays;greviews=null;render();return}
   if(t.closest("[data-gx-rloc]")){gxRevLocPick();return}
-  if((b=t.closest("[data-gx-revloc]"))){GX.rloc=+b.dataset.gxRevloc;GX.v="rev";GSEG="all";window.scrollTo(0,0);render();return}
+  if((b=t.closest("[data-gx-revloc]"))&&!isGoogle()){GX.rloc=+b.dataset.gxRevloc;GX.v="rev";GSEG="all";window.scrollTo(0,0);render();return}
   if((b=t.closest("[data-gx-retry]"))){delete GX.cache[b.dataset.gxRetry];render();return}
   if(t.closest("[data-gx-other]")){gxEnsureLocs(function(all){pickList("Точка",all.map(function(l){return l.id}),GX.loc,function(v){if(v){GX.loc=v;render()}},null,all.map(function(l){return '<b style="font-weight:600">'+esc(shortLoc(l.name))+'</b><small>'+esc(gxCity(l))+'</small>'}))});return}
   if(t.closest("[data-gx-new]")){gxCompose();return}
@@ -1965,7 +1975,7 @@ app.addEventListener("click",function(e){
   if((b=t.closest("[data-item]"))){openItem(+b.dataset.item);return}
   if((b=t.closest("[data-loc]"))){openCab(b.dataset.loc,S.loc?S.from:S.tab);return}
   if((b=t.closest("[data-tab]"))){var tab=b.dataset.tab;if(tab==="loc"){S.tab="loc";S.loc=LOCS[0]}else{S.tab=tab;S.loc=null}render();window.scrollTo(0,0);return}
-  if(t.closest("[data-add]")){openAdd(S.loc);return}
+  if(t.closest("[data-add]")&&!isGoogle()){openAdd(S.loc);return}
   if(t.closest("[data-more]")){openMore();return}
   if(t.closest("[data-settings]")){openSettings();return}
   if(t.closest("[data-back]")){goBack();return}
@@ -1974,7 +1984,7 @@ app.addEventListener("click",function(e){
   if((b=t.closest("[data-export]"))){sendExport(b);return}
   if(t.closest("[data-collab-add]")){openCollabAdd();return}
   if((b=t.closest("[data-gseg]"))){GSEG=b.dataset.gseg;render();return}
-  if((b=t.closest("[data-grev]"))){openGReview(+b.dataset.grev);return}
+  if((b=t.closest("[data-grev]"))&&!isGoogle()){openGReview(+b.dataset.grev);return}
   if((b=t.closest("[data-golist]"))){S.tab="queue";S.loc=null;S.q={st:b.dataset.golist,loc:null,ch:null,text:""};render();window.scrollTo(0,0);return}
   if((b=t.closest("[data-ch]"))){S.tab="queue";S.loc=null;S.q={st:"all",loc:null,ch:b.dataset.ch,text:""};render();window.scrollTo(0,0);return}
   if((b=t.closest("[data-topic]"))){S.tab="queue";S.loc=null;S.q={st:"all",loc:null,ch:null,topic:b.dataset.topic,text:""};render();window.scrollTo(0,0);return}
@@ -2196,10 +2206,11 @@ function start(){
   api("me").then(function(me){ME=me;THEMES=me.topics;RESULTS=me.results;S.mk=me.today.slice(0,7);setWindow(S.mk);
     if(me.survey&&me.survey.locked){surveyStart();return}
     if(isLocAdmin())S.tab="locs";
+    if(isGoogle())S.tab="google";
     // links from the bot: ?tab=queue opens the queue, ?item=123 opens that complaint
     var q=new URLSearchParams(location.search),tab=q.get("tab"),item=+q.get("item");
     if(tab&&tabsFor().some(function(t){return t[0]===tab}))S.tab=tab;
-    var gv=q.get("g");if(tab==="google"&&gv&&GXV.some(function(x){return x[0]===gv}))GX.v=gv;
+    var gv=q.get("g");if(tab==="google"&&gv&&gxViews().some(function(x){return x[0]===gv}))GX.v=gv;
     return loadMonth().then(function(){if(item&&items.some(function(r){return r.id===item}))openItem(item)})}).catch(showError);
 }
 start();
