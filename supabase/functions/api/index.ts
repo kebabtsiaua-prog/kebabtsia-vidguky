@@ -541,13 +541,24 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
     case "google_list": {
       must(isStaff(u), "Немає доступу");
       // 60 days by default; the Google cabinet can ask for half a year, a year or all (owner 2026-12-17).
+      // Or one calendar month (p.month "YYYY-MM", Kyiv time), the default of the cabinet (owner 2026-12-17).
       const days = Math.min(3650, Math.max(1, Number(p.days) || 60));
-      const since = new Date(Date.now() - days * 86400000).toISOString();
+      let since = new Date(Date.now() - days * 86400000).toISOString();
+      let until = "9999-12-31T00:00:00Z";
+      const mk = String(p.month ?? "");
+      if (/^\d{4}-(0[1-9]|1[0-2])$/.test(mk)) {
+        // Kyiv midnight on the 1st: +03:00 in April–October (summer time), +02:00 otherwise
+        const off = (m: number) => (m >= 4 && m <= 10 ? "+03:00" : "+02:00");
+        const y = Number(mk.slice(0, 4)), m = Number(mk.slice(5, 7));
+        const ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1;
+        since = new Date(`${mk}-01T00:00:00${off(m)}`).toISOString();
+        until = new Date(`${ny}-${String(nm).padStart(2, "0")}-01T00:00:00${off(nm)}`).toISOString();
+      }
       const rows = [];
       for (let at = 0; at < 6000; at += 1000) {
         const { data: page } = await db.from("google_reviews")
           .select("key,location_id,rating,text,author,published_at,reply,reply_at,replied_by,complaint_id,result,note,notified_at,locations(name)")
-          .gte("published_at", since).order("published_at", { ascending: false }).range(at, at + 999);
+          .gte("published_at", since).lt("published_at", until).order("published_at", { ascending: false }).range(at, at + 999);
         rows.push(...(page ?? []));
         if ((page ?? []).length < 1000) break;
       }

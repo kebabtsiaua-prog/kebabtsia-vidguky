@@ -1101,7 +1101,7 @@ function gRow(r){
     (r.complaint_id?'<span class="chip warn" style="margin-left:auto">Скарга №'+r.complaint_id+'</span>':r.reply?'<span class="chip good" style="margin-left:auto">✓ відповіли</span>':'')+'</span></span></button>'}
 function openGReview(key){
   var r=(greviews||[]).filter(function(x){return x.key===key})[0];
-  if(!r){if(!greviews){api("google_list").then(function(x){greviews=x;if((greviews||[]).some(function(y){return y.key===key}))openGReview(key);else toast("Цей відгук старший за 60 днів")}).catch(function(e){toast(e.message)})}else toast("Цей відгук старший за 60 днів");return}
+  if(!r){if(!greviews){api("google_list").then(function(x){greviews=x;GREVKEY="d60";if((greviews||[]).some(function(y){return y.key===key}))openGReview(key);else toast("Цей відгук старший за 60 днів")}).catch(function(e){toast(e.message)})}else toast("Цей відгук старший за 60 днів");return}
   var st={result:r.result||(r.reply?GRESULTS[0]:"")};
   var body='<div class="quote">'+(r.text?esc(r.text):'<i class="muted">Без тексту, лише оцінка</i>')+'</div>'+
     '<div class="muted" style="font-size:13px">'+stars(r.rating)+' · '+esc(r.author||"Гість")+' · '+gAgo(r.published_at)+'</div>'+
@@ -1130,7 +1130,12 @@ function openGReview(key){
 
 // ================= GOOGLE CABINET (owner 2026-12-17, our own instead of GridWyse) =================
 // Admins (Роман, Юра, the owner) see the whole section; the communication team keeps «Відгуки» only.
-var GX={v:"home",cache:{},loc:null,sort:"views",text:"",rloc:null,rstar:"all",rdays:60};
+var GX={v:"home",cache:{},loc:null,sort:"views",text:"",rloc:null,rstar:"all",rdays:0};
+// period of the reviews list: 0 = the month picked at the top (default, owner 2026-12-17), else last N days
+var GX_DAYS=[[0,"Місяць"],[60,"60 днів"],[183,"Пів року"],[365,"Рік"],[3650,"Усі"]];
+function gxRevPeriod(){return GX.rdays?{days:GX.rdays}:{month:S.mk}}
+function gxRevKey(filters){return filters?(GX.rdays?"d"+GX.rdays:"m"+S.mk):"d60"}
+var GREVKEY=null;
 var GXV=[["home","Огляд","grid"],["locs","Точки","pin"],["rev","Відгуки","star"],["pub","Публікації","send"],["foto","Фото","img"],["prof","Графік і опис","clock"],["ai","AI-аналіз","spark"],["set","Налаштування","cog"]];
 var GXTOPIC={STANDARD:"Новина",OFFER:"Пропозиція",EVENT:"Подія"};
 var GXCTA=[["","Без кнопки"],["ORDER","Замовити онлайн"],["LEARN_MORE","Детальніше"],["BOOK","Забронювати"],["SHOP","Купити"],["SIGN_UP","Зареєструватися"],["CALL","Зателефонувати"]];
@@ -1329,16 +1334,17 @@ function gxSpecial(p){
 // ---- ВІДГУКИ ----
 function renderGReviews(){return renderGoogleList(head("Google відгуки","Усі відгуки за 60 днів. Відповідати можна тут або в боті",null,null,true),false)}
 function gxRev(){
-  var h=gxHead("Google · Відгуки",(GX.rdays>=3650?"Усі відгуки за весь час":"Відгуки за "+(GX.rdays===60?"60 днів":GX.rdays===183?"пів року":"рік"))+" з усіх точок. Відповідь одразу йде в Google",'<div class="seg">'+[[60,"60 днів"],[183,"Пів року"],[365,"Рік"],[3650,"Усі"]].map(function(x){return '<button data-gx-days="'+x[0]+'" class="'+(GX.rdays===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div><button class="btn2" data-gx="set">'+I("cog")+'Правила відповідей</button>',true);
+  var h=gxHead("Google · Відгуки",(!GX.rdays?"Відгуки за "+NOM[mNum(S.mk)]+" "+S.mk.slice(0,4):GX.rdays>=3650?"Усі відгуки за весь час":"Відгуки за "+(GX.rdays===60?"60 днів":GX.rdays===183?"пів року":"рік"))+" з усіх точок. Відповідь одразу йде в Google",'<div class="seg">'+GX_DAYS.map(function(x){return '<button data-gx-days="'+x[0]+'" class="'+(GX.rdays===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div>'+(GX.rdays?'<button class="btn2" data-gx="set">'+I("cog")+'Правила відповідей</button>':''),!!GX.rdays); // with the month picker the rules stay in «Налаштування»
   return renderGoogleList(h,true);
 }
 function renderGoogleList(h,filters){
-  if(!greviews){var days=filters?GX.rdays:60;api("google_list",{days:days}).then(function(x){if(filters&&days!==GX.rdays)return;greviews=x;if(S.tab==="google")render()}).catch(showError);return h+'<div class="card"><div class="empty">Завантаження…</div></div>'}
+  var rk=gxRevKey(filters);if(greviews&&GREVKEY&&GREVKEY!==rk)greviews=null;
+  if(!greviews){api("google_list",filters?gxRevPeriod():{days:60}).then(function(x){if(gxRevKey(filters)!==rk)return;greviews=x;GREVKEY=rk;if(S.tab==="google")render()}).catch(showError);return h+'<div class="card"><div class="empty">Завантаження…</div></div>'}
   var base=greviews.filter(function(r){return (!filters||!GX.rloc||r.location_id===GX.rloc)&&(!filters||GX.rstar==="all"||(GX.rstar==="low"?(r.rating||0)<=3:(r.rating||0)>=4))});
   var wait=base.filter(gWaiting),done=base.filter(function(r){return r.reply});
   var list=GSEG==="wait"?wait:GSEG==="done"?done:base;
   h+='<div class="card"><div class="tb"><div class="seg"><button data-gseg="wait" class="'+(GSEG==="wait"?"on":"")+'">Без відповіді <i>'+wait.length+'</i></button><button data-gseg="done" class="'+(GSEG==="done"?"on":"")+'">Відповіли <i>'+done.length+'</i></button><button data-gseg="all" class="'+(GSEG==="all"?"on":"")+'">Усі <i>'+base.length+'</i></button></div>'+
-    (filters?'<div class="seg ph-only" style="display:none">'+[[60,"60 днів"],[183,"Пів року"],[365,"Рік"],[3650,"Усі"]].map(function(x){return '<button data-gx-days="'+x[0]+'" class="'+(GX.rdays===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div><span class="sp" style="flex:1"></span><div class="seg"><button data-gx-star="all" class="'+(GX.rstar==="all"?"on":"")+'">Усі оцінки</button><button data-gx-star="low" class="'+(GX.rstar==="low"?"on":"")+'">1–3 ★</button><button data-gx-star="high" class="'+(GX.rstar==="high"?"on":"")+'">4–5 ★</button></div><button class="btn2" data-gx-rloc>'+I("pin")+esc(GX.rloc?shortLoc(gxRevLocName(GX.rloc)):"Усі точки")+I("down")+'</button>':"")+'</div>'+
+    (filters?'<div class="seg ph-only" style="display:none">'+GX_DAYS.map(function(x){return '<button data-gx-days="'+x[0]+'" class="'+(GX.rdays===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div><span class="sp" style="flex:1"></span><div class="seg"><button data-gx-star="all" class="'+(GX.rstar==="all"?"on":"")+'">Усі оцінки</button><button data-gx-star="low" class="'+(GX.rstar==="low"?"on":"")+'">1–3 ★</button><button data-gx-star="high" class="'+(GX.rstar==="high"?"on":"")+'">4–5 ★</button></div><button class="btn2" data-gx-rloc>'+I("pin")+esc(GX.rloc?shortLoc(gxRevLocName(GX.rloc)):"Усі точки")+I("down")+'</button>':"")+'</div>'+
     (list.length?'<div class="list">'+list.map(gRow).join("")+'</div>':'<div class="empty">'+(GSEG==="wait"?"На всі нові відгуки вже відповіли":"Відгуків немає")+'</div>')+
     '<div class="tfoot"><span>'+'Нові відгуки приходять кожні 10 хвилин. 5 ★ без тексту отримують автовідповідь</span><span>'+list.length+'</span></div></div>';
   return h;
