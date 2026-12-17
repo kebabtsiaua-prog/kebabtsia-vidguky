@@ -21,6 +21,7 @@ export const ROLES: Record<string, string> = {
   comms: "Комунікаційник",
   loc_admin: "Адмін точки",
   operator: "Оператор",
+  google: "Google: фото й публікації",
 };
 
 // Channels each role may add. Missing = all channels.
