@@ -22,7 +22,7 @@ export function similar(a: string, b: string, sameChannel: boolean): boolean {
   return small >= 6 && n / small >= 0.75;
 }
 
-export type NewComplaint = { location_id: number; channel: string; happened_on: string; text: string; external_id?: string | null };
+export type NewComplaint = { location_id: number | null; channel: string; happened_on: string; text: string; external_id?: string | null };
 
 // Id of a complaint this one repeats: same external id (or one merged before), or same location within 3 days and
 // a similar text — also the text of a copy merged away before, so a deleted duplicate never comes back.
@@ -34,13 +34,16 @@ export async function findDuplicate(c: NewComplaint, anyChannel = false): Promis
     const { data: same } = await db.from("complaints").select("id").eq("external_id", c.external_id).maybeSingle();
     if (same) return same.id;
   }
-  const { data } = await db.from("complaints").select("id,channel,text")
-    .eq("location_id", c.location_id).gte("happened_on", shift(c.happened_on, -3)).lte("happened_on", shift(c.happened_on, 3));
-  const hit = (data ?? []).find((x) => similar(x.text ?? "", c.text, anyChannel || x.channel === c.channel));
+  // «Без точки» complaints are compared with each other (eq would never match a null)
+  // deno-lint-ignore no-explicit-any
+  const atLoc = (q: any) => c.location_id == null ? q.is("location_id", null) : q.eq("location_id", c.location_id);
+  const { data } = await atLoc(db.from("complaints").select("id,channel,text"))
+    .gte("happened_on", shift(c.happened_on, -3)).lte("happened_on", shift(c.happened_on, 3));
+  const hit = (data ?? []).find((x: { id: number; channel: string; text: string | null }) => similar(x.text ?? "", c.text, anyChannel || x.channel === c.channel));
   if (hit) return hit.id;
-  const { data: gone } = await db.from("complaint_aliases").select("complaint_id,channel,text")
-    .eq("location_id", c.location_id).gte("happened_on", shift(c.happened_on, -3)).lte("happened_on", shift(c.happened_on, 3));
-  return (gone ?? []).find((x) => x.text && similar(x.text, c.text, anyChannel || x.channel === c.channel))?.complaint_id ?? null;
+  const { data: gone } = await atLoc(db.from("complaint_aliases").select("complaint_id,channel,text"))
+    .gte("happened_on", shift(c.happened_on, -3)).lte("happened_on", shift(c.happened_on, 3));
+  return (gone ?? []).find((x: { complaint_id: number; channel: string; text: string | null }) => x.text && similar(x.text, c.text, anyChannel || x.channel === c.channel))?.complaint_id ?? null;
 }
 
 // Remembers that `external_id` is already covered by complaint `id`, so the importer that owns it skips it next time.

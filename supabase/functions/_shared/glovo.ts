@@ -181,7 +181,7 @@ async function locAdmins(locationId: number): Promise<number[]> {
 
 export async function alertTake(id: number, skip?: number): Promise<number> {
   const c = await loadComp(id);
-  if (!c) return 0;
+  if (!c || c.location_id == null) return 0;
   const admins = (await locAdmins(c.location_id)).filter((t) => t !== skip);
   let sent = 0;
   for (const to of admins) {
@@ -224,7 +224,8 @@ export async function remindTake(today: string, slot: string): Promise<Record<st
   const noAdmins: number[] = [];
   for (const { id } of data ?? []) {
     const c = await loadComp(id);
-    if (!c) continue;
+    // «Без точки»: nobody to remind until a location is set (2026-12-17)
+    if (!c || c.location_id == null) continue;
     const admins = await locAdmins(c.location_id);
     if (!admins.length) { noAdmins.push(c.location_id); continue; }
     complaints++;
@@ -256,7 +257,7 @@ async function escalateToRoman(ids: number[]): Promise<number> {
   let n = 0;
   for (const id of ids) {
     const c = await loadComp(id);
-    if (!c) continue;
+    if (!c || c.location_id == null) continue;
     const days = Math.floor((Date.now() - Date.parse(c.created_at)) / 86400000);
     if (days <= 3) continue;
     n++;
@@ -350,7 +351,7 @@ export async function dailyReport(today: string): Promise<number> {
   const locs = await activeLocations();
   const takers = [...new Set(rows.map((r) => r.taken_by).filter(Boolean))];
   const { data: who } = takers.length ? await db.from("users").select("tg_id,name").in("tg_id", takers) : { data: [] };
-  const name = (id: number) => (locs.find((l) => l.id === id)?.name ?? "").replace(/^Львів, /, "");
+  const name = (id: number | null) => id == null ? "Без точки" : (locs.find((l) => l.id === id)?.name ?? "").replace(/^Львів, /, "");
   const taken = rows.filter((r) => r.taken_at).length;
   const lines = [`📦 <b>Glovo і Bolt за ${y.slice(8, 10)}.${y.slice(5, 7)}</b>`, "", `Нових скарг: <b>${rows.length}</b>, адміни взяли в роботу: <b>${taken}</b>.`, ""];
   for (const r of rows.slice(0, 15)) {
