@@ -660,6 +660,7 @@ a.lk{text-decoration:none}
 @media (max-height:620px) and (min-width:761px){.nsub button{padding:4px 10px}}
 @media (max-width:760px){
   .drawer.wide{width:auto}
+  .seg.ph-only{display:inline-flex!important}
   #gxtext{max-width:none!important;flex-basis:100%}
   .gx-sub{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}
   .gx-sub::-webkit-scrollbar{display:none}
@@ -1090,7 +1091,8 @@ function renderCollab(){
 var greviews=null,GSEG="wait";
 var GRESULTS=["Відповіли на відгук","Гість написав, у процесі","Владнано","Відповідь не потрібна"];
 // Waiting: no reply yet, and it either came to the bot or is from the last 7 days (the backlog of the first week).
-function gWaiting(r){return !r.reply&&r.result!=="Відповідь не потрібна"&&(r.notified_at||Date.now()-Date.parse(r.published_at)<7*864e5)}
+// Waiting: no reply in Google and nobody marked «не потрібна» (owner 2026-12-17: show every one, nothing is skipped).
+function gWaiting(r){return !r.reply&&r.result!=="Відповідь не потрібна"}
 function gAgo(iso){if(!iso)return "";var h=Math.round((Date.now()-Date.parse(iso))/36e5);return h<1?"щойно":h<24?h+" год тому":Math.round(h/24)+" дн тому"}
 function gRow(r){
   return '<button class="q" data-grev="'+r.key+'"><span class="b"><span class="t1"><b>'+esc(shortLoc(r.loc))+'</b><span style="color:#F5A524;letter-spacing:1px">'+"★".repeat(r.rating||0)+'</span></span>'+
@@ -1128,7 +1130,7 @@ function openGReview(key){
 
 // ================= GOOGLE CABINET (owner 2026-12-17, our own instead of GridWyse) =================
 // Admins (Роман, Юра, the owner) see the whole section; the communication team keeps «Відгуки» only.
-var GX={v:"home",cache:{},loc:null,sort:"views",text:"",rloc:null,rstar:"all"};
+var GX={v:"home",cache:{},loc:null,sort:"views",text:"",rloc:null,rstar:"all",rdays:60};
 var GXV=[["home","Огляд","grid"],["locs","Точки","pin"],["rev","Відгуки","star"],["pub","Публікації","send"],["foto","Фото","img"],["prof","Графік і опис","clock"],["ai","AI-аналіз","spark"],["set","Налаштування","cog"]];
 var GXTOPIC={STANDARD:"Новина",OFFER:"Пропозиція",EVENT:"Подія"};
 var GXCTA=[["","Без кнопки"],["ORDER","Замовити онлайн"],["LEARN_MORE","Детальніше"],["BOOK","Забронювати"],["SHOP","Купити"],["SIGN_UP","Зареєструватися"],["CALL","Зателефонувати"]];
@@ -1327,18 +1329,18 @@ function gxSpecial(p){
 // ---- ВІДГУКИ ----
 function renderGReviews(){return renderGoogleList(head("Google відгуки","Усі відгуки за 60 днів. Відповідати можна тут або в боті",null,null,true),false)}
 function gxRev(){
-  var h=gxHead("Google · Відгуки","Усі відгуки за 60 днів з усіх точок. Відповідь одразу йде в Google",'<button class="btn2" data-gx="set">'+I("cog")+'Правила відповідей</button>',true);
+  var h=gxHead("Google · Відгуки",(GX.rdays>=3650?"Усі відгуки за весь час":"Відгуки за "+(GX.rdays===60?"60 днів":GX.rdays===183?"пів року":"рік"))+" з усіх точок. Відповідь одразу йде в Google",'<div class="seg">'+[[60,"60 днів"],[183,"Пів року"],[365,"Рік"],[3650,"Усі"]].map(function(x){return '<button data-gx-days="'+x[0]+'" class="'+(GX.rdays===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div><button class="btn2" data-gx="set">'+I("cog")+'Правила відповідей</button>',true);
   return renderGoogleList(h,true);
 }
 function renderGoogleList(h,filters){
-  if(!greviews){api("google_list").then(function(x){greviews=x;if(S.tab==="google")render()}).catch(showError);return h+'<div class="card"><div class="empty">Завантаження…</div></div>'}
+  if(!greviews){var days=filters?GX.rdays:60;api("google_list",{days:days}).then(function(x){if(filters&&days!==GX.rdays)return;greviews=x;if(S.tab==="google")render()}).catch(showError);return h+'<div class="card"><div class="empty">Завантаження…</div></div>'}
   var base=greviews.filter(function(r){return (!filters||!GX.rloc||r.location_id===GX.rloc)&&(!filters||GX.rstar==="all"||(GX.rstar==="low"?(r.rating||0)<=3:(r.rating||0)>=4))});
   var wait=base.filter(gWaiting),done=base.filter(function(r){return r.reply});
   var list=GSEG==="wait"?wait:GSEG==="done"?done:base;
   h+='<div class="card"><div class="tb"><div class="seg"><button data-gseg="wait" class="'+(GSEG==="wait"?"on":"")+'">Без відповіді <i>'+wait.length+'</i></button><button data-gseg="done" class="'+(GSEG==="done"?"on":"")+'">Відповіли <i>'+done.length+'</i></button><button data-gseg="all" class="'+(GSEG==="all"?"on":"")+'">Усі <i>'+base.length+'</i></button></div>'+
-    (filters?'<span class="sp" style="flex:1"></span><div class="seg"><button data-gx-star="all" class="'+(GX.rstar==="all"?"on":"")+'">Усі оцінки</button><button data-gx-star="low" class="'+(GX.rstar==="low"?"on":"")+'">1–3 ★</button><button data-gx-star="high" class="'+(GX.rstar==="high"?"on":"")+'">4–5 ★</button></div><button class="btn2" data-gx-rloc>'+I("pin")+esc(GX.rloc?shortLoc(gxRevLocName(GX.rloc)):"Усі точки")+I("down")+'</button>':"")+'</div>'+
+    (filters?'<div class="seg ph-only" style="display:none">'+[[60,"60 днів"],[183,"Пів року"],[365,"Рік"],[3650,"Усі"]].map(function(x){return '<button data-gx-days="'+x[0]+'" class="'+(GX.rdays===x[0]?"on":"")+'">'+x[1]+'</button>'}).join("")+'</div><span class="sp" style="flex:1"></span><div class="seg"><button data-gx-star="all" class="'+(GX.rstar==="all"?"on":"")+'">Усі оцінки</button><button data-gx-star="low" class="'+(GX.rstar==="low"?"on":"")+'">1–3 ★</button><button data-gx-star="high" class="'+(GX.rstar==="high"?"on":"")+'">4–5 ★</button></div><button class="btn2" data-gx-rloc>'+I("pin")+esc(GX.rloc?shortLoc(gxRevLocName(GX.rloc)):"Усі точки")+I("down")+'</button>':"")+'</div>'+
     (list.length?'<div class="list">'+list.map(gRow).join("")+'</div>':'<div class="empty">'+(GSEG==="wait"?"На всі нові відгуки вже відповіли":"Відгуків немає")+'</div>')+
-    '<div class="tfoot"><span>Нові відгуки приходять кожні 10 хвилин. 5 ★ без тексту отримують автовідповідь</span><span>'+list.length+'</span></div></div>';
+    '<div class="tfoot"><span>'+'Нові відгуки приходять кожні 10 хвилин. 5 ★ без тексту отримують автовідповідь</span><span>'+list.length+'</span></div></div>';
   return h;
 }
 function gxRevLocName(id){var r=(greviews||[]).filter(function(x){return x.location_id===id})[0];return r?r.loc:gxLocName(id)}
@@ -1596,6 +1598,7 @@ app.addEventListener("click",function(e){
   if((b=t.closest("[data-gxloc]"))){GX.loc=+b.dataset.gxloc;GX.v="loc";window.scrollTo(0,0);render();return}
   if((b=t.closest("[data-gx-sort]"))){GX.sort=b.dataset.gxSort;render();return}
   if((b=t.closest("[data-gx-star]"))){GX.rstar=b.dataset.gxStar;render();return}
+  if((b=t.closest("[data-gx-days]"))){GX.rdays=+b.dataset.gxDays;greviews=null;render();return}
   if(t.closest("[data-gx-rloc]")){gxRevLocPick();return}
   if((b=t.closest("[data-gx-revloc]"))){GX.rloc=+b.dataset.gxRevloc;GX.v="rev";GSEG="all";window.scrollTo(0,0);render();return}
   if((b=t.closest("[data-gx-retry]"))){delete GX.cache[b.dataset.gxRetry];render();return}

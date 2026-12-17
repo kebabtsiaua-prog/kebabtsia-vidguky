@@ -238,6 +238,19 @@ Deno.serve(async (req) => {
     if (params.has("posts")) return json(await processPosts());
     if (params.has("weekly")) return json(await weekly());
     if (params.has("probe")) return json(await probe());
+    // ?counts=1: how many reviews Google says each profile has, against how many we keep (nothing missed?).
+    if (params.has("counts")) {
+      const token = await accessToken();
+      if (!token) return json({ ok: false, reason: "Google ще не підключено" });
+      const { data: locs } = await db.from("locations").select("id,name,gbp_name").eq("active", true).not("gbp_name", "is", null).order("name");
+      const out = [];
+      for (const l of locs ?? []) {
+        const d = await google(`https://mybusiness.googleapis.com/v4/${l.gbp_name}/reviews?pageSize=1`, token).catch((e) => ({ error: (e as Error).message }));
+        const { count } = await db.from("google_reviews").select("id", { count: "exact", head: true }).eq("location_id", l.id).not("gbp_name", "is", null);
+        out.push({ name: l.name, google: (d as { totalReviewCount?: number }).totalReviewCount ?? null, ours: count ?? 0 });
+      }
+      return json(out);
+    }
     // ?catchup=<days> (each length once per day, 7 at most): cards for the unanswered reviews that came in before the
     // cards existed (owner 2026-11-26: Аня had nothing to answer from the bot; then «так» to the last week's ~50 too).
     // ?recall=1: takes back the catch-up cards of 26.11 that nobody answered yet (owner 2026-11-26: not all 55 at once;

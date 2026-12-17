@@ -540,10 +540,18 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
     // ---- Google reviews (owner 2026-11-25): the team sees every review, answers in the bot, records the outcome here ----
     case "google_list": {
       must(isStaff(u), "Немає доступу");
-      const since = new Date(Date.now() - 60 * 86400000).toISOString();
-      const { data } = await db.from("google_reviews")
-        .select("key,location_id,rating,text,author,published_at,reply,reply_at,replied_by,complaint_id,result,note,notified_at,locations(name)")
-        .gte("published_at", since).order("published_at", { ascending: false }).limit(500);
+      // 60 days by default; the Google cabinet can ask for half a year, a year or all (owner 2026-12-17).
+      const days = Math.min(3650, Math.max(1, Number(p.days) || 60));
+      const since = new Date(Date.now() - days * 86400000).toISOString();
+      const rows = [];
+      for (let at = 0; at < 6000; at += 1000) {
+        const { data: page } = await db.from("google_reviews")
+          .select("key,location_id,rating,text,author,published_at,reply,reply_at,replied_by,complaint_id,result,note,notified_at,locations(name)")
+          .gte("published_at", since).order("published_at", { ascending: false }).range(at, at + 999);
+        rows.push(...(page ?? []));
+        if ((page ?? []).length < 1000) break;
+      }
+      const data = rows;
       // deno-lint-ignore no-explicit-any
       return (data ?? []).map(({ locations, ...r }: any) => ({ ...r, loc: locations?.name ?? "" }));
     }
