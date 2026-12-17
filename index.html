@@ -694,6 +694,13 @@ a.lk{text-decoration:none}
 <script>
 (function(){
 "use strict";
+// Self-update: Telegram keeps an old copy of the page for a long time (owner saw a fixed bug again, 2026-12-17).
+// At start ask GitHub Pages for the live file's ETag; if this device has not loaded that version yet, reload once with ?v=.
+try{fetch(location.pathname+"?etag="+Date.now(),{method:"HEAD",cache:"no-store"}).then(function(r){
+  var e=r.ok&&(r.headers.get("etag")||r.headers.get("last-modified"));if(!e)return;
+  var K="vidguky-build",seen=localStorage.getItem(K);localStorage.setItem(K,e);
+  if(seen!==e&&sessionStorage.getItem(K)!==e){sessionStorage.setItem(K,e);var u=new URL(location.href);u.searchParams.set("v",e.replace(/[^0-9a-z]/gi,"").slice(-10));location.replace(u.toString())}
+}).catch(function(){})}catch(_){}
 // Server: Supabase Edge Function `api`. Everything the app shows comes from there; nothing secret lives in this file.
 var API="https://obpmsgxanigythxkvrmh.supabase.co/functions/v1/api";
 var TG=window.Telegram&&window.Telegram.WebApp;
