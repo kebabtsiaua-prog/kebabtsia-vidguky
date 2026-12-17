@@ -55,7 +55,7 @@
     var mi = Number(D.month.slice(5, 7)) - 1, year = D.month.slice(0, 4);
     F.mi = mi; F.year = year; F.monthName = MON[mi] + " " + year; F.prevLoc = MON_LOC[(mi + 11) % 12]; F.prevGen = MON_GEN[(mi + 11) % 12];
     var LOC = {}; D.locs.forEach(function (l) { LOC[l.id] = l.name; });
-    F.lname = function (id) { return id ? LOC[id] || "Точка №" + id : "Точку не визначено"; };
+    F.lname = function (id) { return id ? LOC[id] || "Точка №" + id : "Без точки"; };
     F.short = function (id) { return F.lname(id).replace(/^Львів, /, ""); };
     F.tiny = function (id) { return F.short(id).replace(/ \(.*\)$/, "").replace(/^Івано-Франківськ, /, "Франк. ").replace(/, бульвар Шевченка$/, "").replace("Чернівці, Небесної Сотні", "Чернівці").replace("Бельведерська 28", "Бельведерська"); };
     var cs = F.cs = D.c || [], app = D.app || [], g = D.g || [], gl = D.glovo || [], bolt = D.bolt || [];

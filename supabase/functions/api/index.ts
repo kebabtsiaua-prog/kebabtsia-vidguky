@@ -442,8 +442,9 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
 
     case "add": {
       const own = ownLocations(u);
-      const locId = own ? (own.length === 1 ? own[0] : own.includes(Number(p.location_id)) ? Number(p.location_id) : null) : Number(p.location_id);
-      must(locId, "Виберіть точку");
+      const locId = own ? (own.length === 1 ? own[0] : own.includes(Number(p.location_id)) ? Number(p.location_id) : null) : Number(p.location_id) || null;
+      // A location admin always picks one of their points; anyone else may leave it empty — «Без точки», set later (2026-12-17).
+      must(locId || !own, "Виберіть точку");
       must(channelsFor(u.role).includes(p.channel), "Виберіть канал");
       const text = String(p.text ?? "").trim();
       must(text, "Опишіть суть проблеми");
@@ -464,7 +465,7 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
         external_id: null as string | null,
       };
       // A Google review typed by hand takes the real date, stars and id of that review (2026-11-11 check).
-      if (row.channel === "Google") {
+      if (row.channel === "Google" && locId) {
         const g = await googleMatch(locId!, text, row.happened_on);
         if (g) {
           row.external_id = g.external_id;
@@ -472,7 +473,7 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
           row.rating ??= g.rating;
         }
       }
-      const dup = await findDuplicate({ ...row, location_id: locId! });
+      const dup = await findDuplicate(row);
       if (dup) {
         const { data: old } = await db.from("complaints").select().eq("id", dup).single();
         return { ...old, duplicate: true };
@@ -485,6 +486,20 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
         data.photo_path = paths[0] ?? null;
         data.photo_paths = paths;
       }
+      return data;
+    }
+
+    // A complaint added without a location gets one later: by staff or by whoever added it (2026-12-17).
+    case "set_loc": {
+      const { data: c } = await db.from("complaints").select("location_id,created_by").eq("id", p.id).maybeSingle();
+      must(c, "Скаргу не знайдено");
+      must(isStaff(u) || c!.created_by === u.tg_id, "Точку вказує комунікаційник або той, хто додав скаргу");
+      must(c!.location_id == null, "У цієї скарги точка вже є");
+      const locId = Number(p.location_id);
+      must((await activeLocations()).some((l) => l.id === locId), "Виберіть точку");
+      const { data, error } = await db.from("complaints").update({ location_id: locId, updated_at: new Date().toISOString() })
+        .eq("id", p.id).is("location_id", null).select().single();
+      must(!error && data, "Не вдалося зберегти");
       return data;
     }
 

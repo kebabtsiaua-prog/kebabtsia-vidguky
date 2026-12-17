@@ -440,7 +440,7 @@ async function morningReport(today: string): Promise<number> {
   const day = (n: number) => new Date(Date.parse(today) - n * DAY).toISOString().slice(0, 10);
   const y = day(1);
   const locs = await activeLocations();
-  const name = (id: number) => (locs.find((l) => l.id === id)?.name ?? "").replace(/^Львів, /, "");
+  const name = (id: number | null) => id == null ? "Без точки" : (locs.find((l) => l.id === id)?.name ?? "").replace(/^Львів, /, "");
   const ua = (n: number, d = 1) => n.toFixed(d).replace(".", ",");
   const top = (xs: string[], k: number) => {
     const m = new Map<string, number>();
@@ -452,7 +452,7 @@ async function morningReport(today: string): Promise<number> {
   const kyivDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Kyiv" }).format(new Date(iso));
   const solved = (recent ?? []).filter((c) => kyivDay(c.resolved_at) === y).length;
   const { data: openAll } = await db.from("complaints").select("location_id,happened_on").eq("result", "");
-  const open = (openAll ?? []).filter((c) => locs.some((l) => l.id === c.location_id));
+  const open = (openAll ?? []).filter((c) => c.location_id == null || locs.some((l) => l.id === c.location_id));
   const late = open.filter((c) => c.happened_on <= day(3)).length;
   const { data: rates } = await db.from("app_ratings").select("rating").eq("rated_on", y);
   const { data: snaps } = await db.from("google_daily").select("location_id,day,rating").gte("day", day(2)).order("day", { ascending: false });
@@ -503,13 +503,13 @@ async function digest(): Promise<Record<string, unknown>> {
   const { error: dup } = await db.from("bot_digests").insert({ day: today });
   if (dup) return { ok: true, sent: 0, reminded, reported, glovo, reason: "already sent today" };
   const locs = await activeLocations();
-  const name = (id: number) => (locs.find((l) => l.id === id)?.name ?? "").replace(/^Львів, /, "");
+  const name = (id: number | null) => id == null ? "Без точки" : (locs.find((l) => l.id === id)?.name ?? "").replace(/^Львів, /, "");
   const { data: open } = await db.from("complaints").select("id,location_id,channel,happened_on,created_at,source").eq("result", "");
   const waited = (c: { happened_on: string; created_at: string; source: string }) => {
     const from = c.source === "sheet" ? c.happened_on : c.created_at.slice(0, 10) > c.happened_on ? c.created_at.slice(0, 10) : c.happened_on;
     return Math.round((Date.parse(today) - Date.parse(from)) / DAY);
   };
-  const all = (open ?? []).filter((c) => locs.some((l) => l.id === c.location_id)).map((c) => ({ ...c, days: waited(c) })).sort((a, b) => b.days - a.days);
+  const all = (open ?? []).filter((c) => c.location_id == null || locs.some((l) => l.id === c.location_id)).map((c) => ({ ...c, days: waited(c) })).sort((a, b) => b.days - a.days);
   const old = all.filter((c) => c.days >= 1);
   // Google: the two latest daily snapshots per location
   const { data: snaps } = await db.from("google_daily").select("location_id,day,rating").gte("day", new Date(Date.parse(today) - 3 * DAY).toISOString().slice(0, 10))
