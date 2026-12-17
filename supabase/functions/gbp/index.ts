@@ -10,6 +10,7 @@
 import { db, kyivToday, sign, tg } from "../_shared/common.ts";
 import { googleComplaint } from "../_shared/googlerev.ts";
 import { accessToken, google, type GRow, notifyReview, oauthClient as client, refreshCards, tokenCall } from "../_shared/greviews.ts";
+import { autoReply, daily, collectKeywords, probe, processPosts, weekly } from "../_shared/gcab.ts";
 
 const SELF = `${Deno.env.get("SUPABASE_URL")}/functions/v1/gbp`;
 const SCOPE = "https://www.googleapis.com/auth/business.manage";
@@ -173,7 +174,8 @@ async function syncLocation(token: string, l: Loc, deadline: number) {
         complaints++;
         await db.from("google_reviews").update({ complaint_id: cid }).eq("id", r.name);
       }
-      if (live && !row.reply) await notifyReview(r.name);
+      // 5★ (4★ if switched on) with no text: the auto-reply answers at once and no card is sent (rules in the Google cabinet).
+      if (live && !row.reply && !(await autoReply(r.name))) await notifyReview(r.name);
     }
     const oldest = reviews.at(-1)?.updateTime;
     page = oldest && Date.parse(oldest) < since ? "" : d.nextPageToken ?? "";
@@ -225,6 +227,17 @@ Deno.serve(async (req) => {
       return Response.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${q}`, 302);
     }
     if (params.has("sync")) return json(await sync());
+    // Google cabinet (gcab.ts): statistics, profiles, photos and keywords once a day; posts every 10 minutes;
+    // the weekly summary on Monday; ?probe=1 shows which Google APIs answer.
+    if (params.has("daily")) return json(await daily());
+    if (params.has("keywords")) {
+      const token = await accessToken();
+      if (!token) return json({ ok: false, reason: "Google ще не підключено" });
+      return json(await collectKeywords(token, Date.now() + 125_000, Math.min(18, Number(params.get("keywords")) || 3)));
+    }
+    if (params.has("posts")) return json(await processPosts());
+    if (params.has("weekly")) return json(await weekly());
+    if (params.has("probe")) return json(await probe());
     // ?catchup=<days> (each length once per day, 7 at most): cards for the unanswered reviews that came in before the
     // cards existed (owner 2026-11-26: Аня had nothing to answer from the bot; then «так» to the last week's ~50 too).
     // ?recall=1: takes back the catch-up cards of 26.11 that nobody answered yet (owner 2026-11-26: not all 55 at once;

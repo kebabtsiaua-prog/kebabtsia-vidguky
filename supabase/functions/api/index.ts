@@ -9,6 +9,7 @@ import {
 } from "../_shared/common.ts";
 import { FEEDBACK_KB, followUp, inviteText, locked, MIN, ownerId, SETS, setOf, type SurveyUser } from "../_shared/survey.ts";
 import { aiDraft, loadReview, mayReply, sendReply } from "../_shared/greviews.ts";
+import { gcabAction, isGcabFail } from "../_shared/gcab.ts";
 
 const CORS = {
   "access-control-allow-origin": "*",
@@ -652,6 +653,11 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
       return data ?? [];
     }
   }
+  // Google cabinet (owner 2026-12-17): statistics, posts, photos, profiles, AI, settings.
+  if (String(a).startsWith("g_")) {
+    const r = await gcabAction(u, a, p);
+    if (r !== undefined) return r;
+  }
   throw new Fail("Невідома дія");
 }
 
@@ -676,7 +682,7 @@ Deno.serve(async (req) => {
     if (!u) return json({ needCode: true }, 403);
     return json(await handle(u, p.action, p));
   } catch (e) {
-    if (e instanceof Fail) return json({ error: e.message }, 400);
+    if (e instanceof Fail || isGcabFail(e)) return json({ error: (e as Error).message }, 400);
     console.error(e);
     return json({ error: "Помилка сервера, спробуйте ще раз" }, 500);
   }

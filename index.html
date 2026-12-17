@@ -544,6 +544,146 @@ input.pick{font:inherit;font-size:13.5px;color:var(--fg)}
 .pk.tk{opacity:.6;background:transparent;border-style:dashed}.pk.tk small{white-space:normal}
 .pk-sum{display:flex;flex-wrap:wrap;gap:6px}.pk-sum span{background:var(--acc-soft);color:var(--acc-fg);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600}
 @media(max-width:760px){.pk-grid{grid-template-columns:1fr 1fr}.pk{padding:9px 10px}}
+
+/* ---------- Google cabinet (2026-12-17) ---------- */
+.drawer.wide{width:600px}
+a.lk{text-decoration:none}
+.nsub{display:flex;flex-direction:column;gap:2px;margin:2px 0 6px 20px;padding-left:12px;border-left:1px solid var(--line)}
+.nsub button{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 10px;border-radius:8px;font-size:13px;color:var(--fg2);font-weight:500;width:100%}
+.nsub button.on{background:var(--acc-soft);color:var(--acc-fg);font-weight:700}
+.nsub .cnt{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--bad)}
+.gx-sub{display:none}
+.gx-k5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.gx-k5 .kpi:first-child{border-radius:16px 0 0 16px}.gx-k5 .kpi:last-child{border-radius:0 16px 16px 0}
+.gx-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.gx-grid>.card,.gx-grid>div{min-width:0}
+.gx-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.gx-col2{display:flex;flex-direction:column;gap:16px;min-width:0}
+.gx-chart{display:flex;flex-direction:column;height:100%}
+.gx-bars{display:flex;align-items:flex-end;gap:3px;flex:1;min-height:160px;padding:24px 16px 0}
+.gx-bars .d{flex:1;height:100%;position:relative;min-width:0}
+.gx-bars .d i{position:absolute;left:0;right:0;bottom:0;border-radius:4px 4px 1px 1px;display:block}
+.gx-bars .d i.p{background:var(--acc-soft);left:-1px;right:-1px}
+.gx-bars .d i.c{background:var(--acc);opacity:.85;left:18%;right:18%}
+.gx-bars .d:hover i.c{opacity:1}
+.gx-bars .d .tip{display:none;position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--ink-fg);font-size:11.5px;font-weight:600;border-radius:7px;padding:3px 7px;white-space:nowrap;z-index:2}
+.gx-bars .d:hover .tip{display:block}
+.gx-ax{display:flex;justify-content:space-between;padding:6px 16px 4px;font-size:11px;color:var(--hint)}
+.gx-leg{display:flex;gap:14px;padding:6px 16px 14px;font-size:12px;color:var(--hint);flex-wrap:wrap;align-items:center}
+.gx-leg b{color:var(--fg);font-weight:700}
+.gx-leg .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.gx-hot{background:var(--ink);color:var(--ink-fg);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column}
+.gx-hot h2{margin:0 0 6px;font-size:14.5px;font-weight:700}
+.gx-hot .r{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid rgba(255,255,255,.12);text-align:left;width:100%;color:inherit}
+.dark .gx-hot .r{border-color:rgba(0,0,0,.12)}
+.gx-hot .n{font-size:22px;font-weight:700;min-width:34px}
+.gx-hot .t{flex:1;font-size:13px;line-height:1.35}.gx-hot .t span{display:block;opacity:.62;font-size:12px}
+.gx-hot .go{font-size:12.5px;font-weight:700;color:#C9B8FF;white-space:nowrap}.dark .gx-hot .go{color:var(--acc)}
+.gx-hot .ok{opacity:.7;font-size:13px;padding:10px 0;border-top:1px solid rgba(255,255,255,.12)}
+.gx-tbl{width:100%;border-collapse:collapse}
+.gx-tbl th{font-size:12px;color:var(--hint);font-weight:600;text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.gx-tbl th button{color:inherit;font:inherit}.gx-tbl th button.on{color:var(--fg)}
+.gx-tbl td{padding:10px 12px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:middle}
+.gx-tbl tr:last-child td{border-bottom:0}
+.gx-tbl tr[data-gxloc]{cursor:pointer}.gx-tbl tr[data-gxloc]:hover td{background:var(--card2)}
+.gx-tbl td.n,.gx-tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gx-tbl .nm{font-weight:600}.gx-tbl .s2{font-size:12px;color:var(--hint)}
+.gx-scroll{overflow-x:auto}
+.gx-star{color:#F5A524}
+.gx-ok{color:var(--good);font-weight:700}.gx-no{color:var(--bad);font-weight:700}.gx-wn{color:var(--warn);font-weight:700}
+.gx-th{display:flex;gap:4px}.gx-th img{width:28px;height:28px;border-radius:6px;object-fit:cover;background:var(--card2);display:block}
+.gx-post{display:flex;gap:14px;padding:14px 16px;border-top:1px solid var(--line);align-items:center;width:100%;text-align:left}
+.gx-post:hover{background:var(--card2)}
+.gx-thumb{width:60px;height:60px;border-radius:12px;flex:none;background:linear-gradient(135deg,#8E7CC3,#6D3BF5);display:grid;place-items:center;color:#fff;font-weight:800;font-size:10.5px;text-align:center;line-height:1.1;overflow:hidden}
+.gx-thumb img{width:100%;height:100%;object-fit:cover}
+.gx-thumb.OFFER{background:linear-gradient(135deg,#F6B26B,#E06666)}.gx-thumb.EVENT{background:linear-gradient(135deg,#93C47D,#38761D)}
+.gx-post .b{flex:1;min-width:0}.gx-post .b b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gx-post .b .m{font-size:12px;color:var(--hint);margin-top:3px}
+.gx-post .st{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:260px}
+.gx-theme{display:flex;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid var(--line)}
+.gx-theme .nm{width:200px;font-weight:600;font-size:13.5px;flex:none}
+.gx-theme .bar{flex:1;height:10px;border-radius:5px;background:var(--card2);overflow:hidden;min-width:40px}.gx-theme .bar i{display:block;height:100%;border-radius:5px}
+.gx-theme .c{width:120px;text-align:right;font-size:12.5px;color:var(--hint);flex:none}
+.gx-theme .q{flex-basis:100%;font-size:12.5px;color:var(--fg2);margin-top:-4px}
+.gx-themes .gx-theme{flex-wrap:wrap}
+.gx-box{background:var(--acc-soft);border-radius:14px;padding:14px 16px;color:var(--fg);font-size:14px;line-height:1.5}
+.gx-todo{padding:10px 16px;border-top:1px solid var(--line);display:flex;gap:10px;font-size:13.5px}.gx-todo .k{font-weight:800;color:var(--acc-fg)}
+.gx-row{display:flex;align-items:center;gap:10px;padding:10px 16px;border-top:1px solid var(--line);font-size:13.5px}
+.gx-row .b{flex:1;min-width:0}.gx-row .b .m{font-size:12px;color:var(--hint);margin-top:2px}
+.gx-sw{width:38px;height:22px;border-radius:11px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.gx-sw::after{content:"";position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.gx-sw.on{background:var(--acc)}.gx-sw.on::after{left:18px}
+.gx-pts{display:flex;gap:6px;flex-wrap:wrap}
+.gx-pts button{border:1px solid var(--line);border-radius:9px;padding:5px 10px;font-size:13px;font-weight:600;background:var(--card)}
+.gx-pts button.on{background:var(--ink);color:var(--ink-fg);border-color:var(--ink)}
+.gx-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gx-in{width:100%;border:1px solid var(--line);border-radius:12px;height:40px;padding:0 12px;font:inherit;font-size:14px;color:var(--fg);background:var(--card)}
+.gx-in:focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.gx-prev{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;color:#202124}
+.gx-prev .im{height:140px;background:linear-gradient(135deg,#8E7CC3,#6D3BF5);display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px}
+.gx-prev .im img{width:100%;height:100%;object-fit:cover}
+.gx-prev .tx{padding:10px 12px;font-size:13px;white-space:pre-wrap;word-break:break-word}
+.gx-prev .tt{padding:10px 12px 0;font-weight:700;font-size:14px}
+.gx-prev .bt{margin:0 12px 12px;display:inline-block;border:1px solid #dadce0;border-radius:18px;padding:5px 14px;font-weight:600;color:#1a73e8;font-size:13px}
+.gx-vars{display:flex;flex-direction:column;gap:6px}
+.gx-vars button{border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-size:13px;text-align:left;background:var(--card);line-height:1.4}
+.gx-vars button:hover{border-color:var(--acc)}
+.gx-res{display:flex;flex-direction:column}
+.gx-res div{display:flex;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.gx-res div:first-child{border-top:0}
+.gx-kw{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid var(--line);font-size:13.5px}
+.gx-kw .bar{width:90px;height:6px;border-radius:3px;background:var(--card2);overflow:hidden;flex:none}.gx-kw .bar i{display:block;height:100%;background:var(--acc)}
+.gx-kw .k{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gx-kw .v{width:56px;text-align:right;color:var(--hint);font-size:12.5px;font-variant-numeric:tabular-nums}
+.gx-mini{display:flex;align-items:flex-end;gap:8px;height:110px;padding:20px 16px 0}
+.gx-mini .m{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;min-width:0}
+.gx-mini .m i{display:block;width:100%;max-width:34px;border-radius:5px 5px 2px 2px;background:var(--acc-soft)}
+.gx-mini .m.on i{background:var(--acc)}
+.gx-mini .m span{font-size:11px;color:var(--hint)}
+.gx-split{display:flex;flex-direction:column;gap:10px;padding:6px 16px 16px}
+.gx-split .r{display:flex;align-items:center;gap:10px;font-size:13px}
+.gx-split .r .l{width:96px;color:var(--fg2)}
+.gx-split .r .bar{flex:1;height:8px;border-radius:4px;background:var(--card2);overflow:hidden}.gx-split .r .bar i{display:block;height:100%;background:var(--acc)}
+.gx-split .r b{width:64px;text-align:right;font-variant-numeric:tabular-nums}
+.gx-note{padding:12px 16px;border-radius:14px;background:var(--warn-soft);color:var(--fg);font-size:13.5px;line-height:1.45}
+.gx-note b{color:var(--warn)}
+.gx-hours{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:6px 16px 14px;font-size:13px}
+.gx-hours span{color:var(--hint)}
+.gx-hours .today{color:var(--fg);font-weight:700}
+@media (max-width:1100px) and (min-width:761px){
+  .gx-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+  .gx-g3{grid-template-columns:1fr 1fr}
+  .gx-k5 .kpi .v b{font-size:22px}
+  .gx-hot .t span{display:none}
+  .gx-theme .nm{width:150px}
+}
+@media (max-height:620px) and (min-width:761px){.nsub button{padding:4px 10px}}
+@media (max-width:760px){
+  .drawer.wide{width:auto}
+  #gxtext{max-width:none!important;flex-basis:100%}
+  .gx-sub{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}
+  .gx-sub::-webkit-scrollbar{display:none}
+  .gx-sub button{height:34px;padding:0 13px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-weight:600;font-size:13px;white-space:nowrap;color:var(--fg2);flex:none}
+  .gx-sub button.on{background:var(--ink);color:var(--ink-fg);border-color:var(--ink)}
+  .gx-k5{grid-template-columns:1fr 1fr}
+  .gx-k5 .kpi:nth-child(odd)::before{display:none}
+  .gx-k5 .kpi:nth-child(n+3){border-top:1px solid var(--line)}
+  .gx-k5 .kpi:last-child{grid-column:1/-1}
+  .gx-k5 .kpi{border-radius:0!important}
+  .gx-grid,.gx-g3,.gx-two{grid-template-columns:1fr;gap:12px}
+  .gx-col2{gap:12px}
+  .gx-bars{min-height:130px;padding:22px 12px 0;gap:2px}
+  .gx-post{padding:12px 14px;flex-wrap:wrap}
+  .gx-post .st{max-width:none;justify-content:flex-start;flex-basis:100%;padding-left:74px}
+  .gx-theme{flex-wrap:wrap}.gx-theme .nm{width:auto;flex:1}.gx-theme .bar{flex-basis:100%;order:3}
+  .gx-tbl.ph-cards thead{display:none}
+  .gx-tbl.ph-cards tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px 8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .gx-tbl.ph-cards td{border:0;padding:0;font-size:13px}
+  .gx-tbl.ph-cards td.first{grid-column:1/-1;margin-bottom:4px}
+  .gx-tbl.ph-cards td.n{text-align:left}
+  .gx-tbl.ph-cards td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--hint);font-weight:600}
+  .gx-tbl.ph-cards td.hide-ph{display:none}
+}
 </style>
 </head>
 <body>
@@ -763,7 +903,7 @@ function tabsFor(){
   if(oneLoc())return [["loc","Точка","pin"],["queue","Скарги","inbox"]];
   if(isLocAdmin())return [["locs","Мої точки","pin"],["queue","Скарги","inbox"]];
   var t=[["home","Огляд","grid"],["queue","Скарги","inbox"],["locs","Точки","pin"]];
-  if(isStaff())t.push(["google","Google відгуки","star"]);
+  if(isStaff())t.push(["google",isAdmin()?"Google":"Google відгуки","star"]);
   if(isStaff())t.push(["collab","Співпраці","handshake"]);
   return t;
 }
@@ -772,7 +912,7 @@ function side(){
   var on=S.loc&&!oneLoc()?"locs":S.tab,n=openCount();
   return '<aside class="side"><div class="brand"><img class="lh-l" src="img/logo-h.png" alt="Кебабця"><img class="lh-d" src="img/logo-h-dark.png" alt="Кебабця"><span>Скарги гостей</span></div>'+
   '<button class="new" data-add>'+I("plus")+'Нова скарга</button>'+
-  tabsFor().map(function(x){return '<button class="nv'+(x[0]===on?" on":"")+'" data-tab="'+x[0]+'">'+I(x[2])+x[1]+(x[0]==="queue"&&n?'<span class="cnt">'+n+'</span>':"")+'</button>'}).join("")+
+  tabsFor().map(function(x){return '<button class="nv'+(x[0]===on?" on":"")+'" data-tab="'+x[0]+'">'+I(x[2])+x[1]+(x[0]==="queue"&&n?'<span class="cnt">'+n+'</span>':"")+'</button>'+(x[0]==="google"&&on==="google"&&gxOn()?gxSide():"")}).join("")+
   '<div class="grow"></div>'+(isAdmin()?'<button class="nv" data-settings>'+I("cog")+'Налаштування</button>':"")+
   '<div class="me"><div class="ava">'+esc(initials(ME.user.name))+'</div><div><b>'+esc(ME.user.name)+'</b><span>'+esc(ME.roles[ME.user.role]||"")+'</span></div></div></aside>';
 }
@@ -957,24 +1097,15 @@ function gRow(r){
     '<span class="tx">'+(r.text?esc(r.text):'<i class="muted">Без тексту, лише оцінка</i>')+'</span>'+
     '<span class="t1" style="margin-top:3px"><span style="margin-left:0">'+esc(r.author||"Гість")+' · '+gAgo(r.published_at)+'</span>'+
     (r.complaint_id?'<span class="chip warn" style="margin-left:auto">Скарга №'+r.complaint_id+'</span>':r.reply?'<span class="chip good" style="margin-left:auto">✓ відповіли</span>':'')+'</span></span></button>'}
-function renderGoogle(){
-  var h=head("Google відгуки","Усі відгуки за 60 днів. Відповідати можна тут або в боті",null,null,true);
-  if(!greviews){api("google_list").then(function(x){greviews=x;if(S.tab==="google"&&!S.loc)render()}).catch(showError);return h+'<div class="card"><div class="empty">Завантаження…</div></div>'}
-  var wait=greviews.filter(gWaiting),done=greviews.filter(function(r){return r.reply});
-  var list=GSEG==="wait"?wait:GSEG==="done"?done:greviews;
-  h+='<div class="card"><div class="tb"><div class="seg"><button data-gseg="wait" class="'+(GSEG==="wait"?"on":"")+'">Без відповіді <i>'+wait.length+'</i></button><button data-gseg="done" class="'+(GSEG==="done"?"on":"")+'">Відповіли <i>'+done.length+'</i></button><button data-gseg="all" class="'+(GSEG==="all"?"on":"")+'">Усі <i>'+greviews.length+'</i></button></div></div>'+
-    (list.length?'<div class="list">'+list.map(gRow).join("")+'</div>':'<div class="empty">'+(GSEG==="wait"?"На всі нові відгуки вже відповіли":"Відгуків немає")+'</div>')+
-    '<div class="tfoot"><span>Нові відгуки приходять у бот кожні 10 хвилин</span><span>'+list.length+'</span></div></div>';
-  return h;
-}
 function openGReview(key){
-  var r=(greviews||[]).filter(function(x){return x.key===key})[0];if(!r)return;
+  var r=(greviews||[]).filter(function(x){return x.key===key})[0];
+  if(!r){if(!greviews){api("google_list").then(function(x){greviews=x;if((greviews||[]).some(function(y){return y.key===key}))openGReview(key);else toast("Цей відгук старший за 60 днів")}).catch(function(e){toast(e.message)})}else toast("Цей відгук старший за 60 днів");return}
   var st={result:r.result||(r.reply?GRESULTS[0]:"")};
   var body='<div class="quote">'+(r.text?esc(r.text):'<i class="muted">Без тексту, лише оцінка</i>')+'</div>'+
     '<div class="muted" style="font-size:13px">'+stars(r.rating)+' · '+esc(r.author||"Гість")+' · '+gAgo(r.published_at)+'</div>'+
     (r.reply?'<div><div class="lbl">Відповідь у Google'+(r.replied_by?' · '+esc(r.replied_by):"")+'</div><div class="quote" style="border-left:3px solid var(--good)">'+esc(r.reply)+'</div><button class="btn2" id="gedit" style="margin-top:8px">✏️ Змінити відповідь</button></div>':"")+
     '<div id="gans"'+(r.reply?' hidden':"")+'><div class="lbl">'+(r.reply?"Нова відповідь":"Відповідь у Google")+'</div><textarea id="gtext" rows="6" placeholder="Напишіть відповідь гостю або натисніть «Варіант відповіді»"></textarea>'+
-      '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn2" id="gai">✨ Варіант відповіді</button><span class="sp" style="flex:1"></span><button class="btnk" id="gsend">Надіслати в Google</button></div>'+
+      '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn2" id="gai">✨ 3 варіанти відповіді</button><span class="sp" style="flex:1"></span><button class="btnk" id="gsend">Надіслати в Google</button></div><div class="gx-vars" id="gvars" style="margin-top:8px"></div>'+
       '<div class="muted" style="font-size:12.5px;margin-top:6px">Відповідь одразу зʼявиться під відгуком у Google від імені Кебабці.</div></div>'+
     (r.complaint_id?'<button class="btn2" data-gitem="'+r.complaint_id+'">Відкрити скаргу №'+r.complaint_id+I("right")+'</button>':"")+
     '<div><div class="lbl">Чим закінчилось</div><button class="btn2 flt wide" id="gres" style="justify-content:space-between;width:100%"><b>'+esc(st.result||"Не вибрано")+'</b>'+I("down")+'</button></div>'+
@@ -984,7 +1115,10 @@ function openGReview(key){
     el.querySelector("[data-close2]").addEventListener("click",closePanel);
     var gi=el.querySelector("[data-gitem]");if(gi)gi.addEventListener("click",function(){var id=+gi.dataset.gitem;closeAll();openItem(id)});
     var ge=el.querySelector("#gedit");if(ge)ge.addEventListener("click",function(){ge.hidden=true;el.querySelector("#gans").hidden=false;var t=el.querySelector("#gtext");t.value=r.reply;t.focus()});
-    el.querySelector("#gai").addEventListener("click",function(){var btn=this;busy(btn,true);api("google_draft",{key:r.key}).then(function(x){busy(btn,false);el.querySelector("#gtext").value=x.text}).catch(function(e){busy(btn,false);toast(e.message)})});
+    // AI gives three variants (short, warm, detailed); a tap puts one into the field to edit and send.
+    el.querySelector("#gai").addEventListener("click",function(){var btn=this,box=el.querySelector("#gvars");busy(btn,true);api("g_variants",{key:r.key}).then(function(x){busy(btn,false);
+      box.innerHTML='<div class="lbl" style="margin:4px 0 0">Виберіть варіант, потім можна змінити</div>'+x.variants.map(function(v,i){return '<button data-v="'+i+'">'+esc(v)+'</button>'}).join("");
+      box.onclick=function(e){var b=e.target.closest("[data-v]");if(!b)return;el.querySelector("#gtext").value=x.variants[+b.dataset.v];el.querySelector("#gtext").focus()}}).catch(function(e){busy(btn,false);toast(e.message)})});
     el.querySelector("#gsend").addEventListener("click",function(){var btn=this,text=el.querySelector("#gtext").value.trim();if(!text){toast("Напишіть текст відповіді");return}busy(btn,true);
       api("google_reply",{key:r.key,text:text}).then(function(x){Object.assign(r,x);closePanel();render();toast("Відповідь надіслано в Google")}).catch(function(e){busy(btn,false);toast(e.message)})});
     el.querySelector("#gres").addEventListener("click",function(){var b=this;pickList("Чим закінчилось",GRESULTS,st.result||null,function(v){st.result=v||"";b.querySelector("b").textContent=v||"Не вибрано"},"Не вибрано")});
@@ -992,12 +1126,497 @@ function openGReview(key){
       api("google_save",{key:r.key,result:st.result,note:note}).then(function(x){r.result=x.result;r.note=x.note;closePanel();render();toast("Збережено")}).catch(function(e){busy(btn,false);toast(e.message)})})}});
 }
 
+// ================= GOOGLE CABINET (owner 2026-12-17, our own instead of GridWyse) =================
+// Admins (Роман, Юра, the owner) see the whole section; the communication team keeps «Відгуки» only.
+var GX={v:"home",cache:{},loc:null,sort:"views",text:"",rloc:null,rstar:"all"};
+var GXV=[["home","Огляд","grid"],["locs","Точки","pin"],["rev","Відгуки","star"],["pub","Публікації","send"],["foto","Фото","img"],["prof","Графік і опис","clock"],["ai","AI-аналіз","spark"],["set","Налаштування","cog"]];
+var GXTOPIC={STANDARD:"Новина",OFFER:"Пропозиція",EVENT:"Подія"};
+var GXCTA=[["","Без кнопки"],["ORDER","Замовити онлайн"],["LEARN_MORE","Детальніше"],["BOOK","Забронювати"],["SHOP","Купити"],["SIGN_UP","Зареєструватися"],["CALL","Зателефонувати"]];
+var GXCAT=[["FOOD_AND_DRINK","Їжа і напої"],["INTERIOR","Інтерʼєр"],["EXTERIOR","Фасад"],["TEAMS","Команда"],["MENU","Меню"],["COVER","Обкладинка"],["LOGO","Логотип"],["ADDITIONAL","Інше"]];
+var GXSTATE={LIVE:["done","опубліковано"],PROCESSING:["open","на перевірці"],REJECTED:["late","відхилено"],error:["late","помилка"],waiting:["plan","чекає"],deleted:["plan","видалено"]};
+var GXJOB={reviews:["Відгуки","кожні 10 хвилин"],metrics:["Статистика (перегляди, маршрути, дзвінки)","щодня о 07:00, Google дає дані із затримкою 3–4 дні"],keywords:["Пошукові слова","раз на місяць, 5-го числа"],media:["Фото","щодня о 07:00"],profile:["Графік і опис","щодня о 07:00"],posts:["Публікації","кожні 10 хвилин"],weekly:["Тижневий підсумок у бот","понеділок о 09:00"]};
+function gxOn(){return isAdmin()}
+function gxGet(key,action,args){
+  var c=GX.cache[key];if(c&&c.data!==undefined)return c.data;
+  if(!c){GX.cache[key]={};api(action,args).then(function(x){if(!GX.cache[key])return;GX.cache[key].data=x;if(S.tab==="google")render()}).catch(function(e){if(!GX.cache[key])return;GX.cache[key].err=e.message;if(S.tab==="google")render()})}
+  return undefined;
+}
+function gxDrop(prefix){Object.keys(GX.cache).forEach(function(k){if(k.indexOf(prefix)===0)delete GX.cache[k]})}
+function gxWait(key){var c=GX.cache[key],e=c&&c.err;return '<div class="card"><div class="empty">'+(e?esc(e)+' · <button class="lk" data-gx-retry="'+esc(key)+'">Спробувати ще раз</button>':'Завантаження…')+'</div></div>'}
+function gxN(v){return v==null?"—":fmtN(v)}
+function gxPct(c,p){if(!p)return c?'<span class="chip flat">новий</span>':"";var d=Math.round((c-p)/p*100);if(!d)return '<span class="chip flat">= 0%</span>';return '<span class="chip '+(d>0?"good":"bad")+'">'+(d>0?"▲ ":"▼ ")+Math.abs(d)+'%</span>'}
+function gxRate(v){return v==null?'<span class="muted">—</span>':'<b>'+(+v).toFixed(2).replace(".",",")+'</b> <span class="gx-star">★</span>'}
+function gxRateCh(c,p){if(c==null||p==null)return "";var d=Math.round((c-p)*100)/100;if(!d)return '<span class="chip flat">= 0</span>';return '<span class="chip '+(d>0?"good":"bad")+'">'+(d>0?"▲ ":"▼ ")+Math.abs(d).toFixed(2).replace(".",",")+'</span>'}
+function gxDay(s){return s?+s.slice(8,10)+" "+GEN[+s.slice(5,7)-1]:""}
+function gxDays(iso){if(!iso)return null;return Math.floor((Date.now()-Date.parse(iso))/864e5)}
+function gxPeriod(o){
+  if(!o.upto)return "Даних Google за цей місяць ще немає";
+  var p=+o.end.slice(8,10);
+  return (o.full?"Увесь "+NOM[+o.month.slice(5,7)-1]:"1–"+gxDay(o.end))+" · порівняння з "+(o.full?NOM[+o.prevMonth.slice(5,7)-1]+"ем":"1–"+p+" "+GEN[+o.prevMonth.slice(5,7)-1]);
+}
+function gxLocName(id){var o=gxLocsList();for(var i=0;i<o.length;i++)if(o[i].id===id)return o[i].name;return ""}
+function gxLocsList(){var k="ov:"+S.mk,c=GX.cache[k]||GX.cache["ov:"+ME.today.slice(0,7)];return c&&c.data?c.data.locs:[]}
+function gxEnsureLocs(cb){var l=gxLocsList();if(l.length){cb(l);return}var k="ov:"+ME.today.slice(0,7);api("g_overview",{month:ME.today.slice(0,7)}).then(function(x){GX.cache[k]={data:x};cb(x.locs)}).catch(function(e){toast(e.message)})}
+function gxCity(l){return l.city||String(l.name).split(",")[0]}
+
+// ---- frame ----
+function gxSide(){return '<div class="nsub">'+GXV.map(function(x){var on=GX.v===x[0]||(x[0]==="locs"&&GX.v==="loc");return '<button class="'+(on?"on":"")+'" data-gx="'+x[0]+'">'+x[1]+(x[0]==="rev"&&greviews?gxWaitCnt():"")+'</button>'}).join("")+'</div>'}
+function gxWaitCnt(){var n=(greviews||[]).filter(gWaiting).length;return n?'<span class="cnt">'+n+'</span>':""}
+function gxSub(){return '<div class="gx-sub">'+GXV.map(function(x){var on=GX.v===x[0]||(x[0]==="locs"&&GX.v==="loc");return '<button class="'+(on?"on":"")+'" data-gx="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>'}
+function gxHead(title,sub,right,noMonth,crumb){
+  var h=head(title,sub,null,right,noMonth);
+  if(crumb)h=h.replace('<div class="ph lp-only"><div class="tt">','<div class="ph lp-only"><div class="tt"><div class="crumb"><button data-gx="'+crumb[0]+'">'+esc(crumb[1])+'</button>'+I("right")+'</div>');
+  return h+gxSub();
+}
+function renderGoogle(){
+  if(!gxOn())return renderGReviews();
+  return ({home:gxHome,locs:gxLocs,loc:gxLoc,rev:gxRev,pub:gxPub,foto:gxFoto,prof:gxProf,ai:gxAi,set:gxSet}[GX.v]||gxHome)();
+}
+
+// ---- charts ----
+function gxChart(o,key,label){
+  var cur=o.daily||[],prev=o.prevDaily||[],n=o.full||!o.upto?new Date(Date.UTC(+o.month.slice(0,4),+o.month.slice(5,7),0)).getUTCDate():Math.max(7,+o.end.slice(8,10));
+  var cm={},pm={};cur.forEach(function(r){cm[+r.day.slice(8,10)]=r[key]});prev.forEach(function(r){pm[+r.day.slice(8,10)]=r[key]});
+  var mx=1;for(var d=1;d<=n;d++)mx=Math.max(mx,cm[d]||0,pm[d]||0);
+  var cols="";for(d=1;d<=n;d++){var c=cm[d],p=pm[d];
+    cols+='<div class="d"><i class="p" style="height:'+((p||0)/mx*100)+'%"></i>'+(c!=null?'<i class="c" style="height:'+(c/mx*100)+'%"></i>':"")+'<span class="tip">'+d+': '+(c!=null?fmtN(c):"—")+(p!=null?" · було "+fmtN(p):"")+'</span></div>'}
+  var sc=cur.reduce(function(s,r){return s+r[key]},0),sp=prev.reduce(function(s,r){return s+r[key]},0);
+  return '<div class="card gx-chart"><div class="ch-h"><h2>'+esc(label)+' по днях</h2><span class="hn">'+esc(gxPeriod(o))+'</span></div>'+
+    '<div class="gx-bars">'+cols+'</div><div class="gx-ax">'+[1,Math.round(n/4),Math.round(n/2),Math.round(n*3/4),n].map(function(x){return '<span>'+x+'</span>'}).join("")+'</div>'+
+    '<div class="gx-leg"><span><i class="sw" style="background:var(--acc)"></i>'+cap(NOM[+o.month.slice(5,7)-1])+': <b>'+fmtN(sc)+'</b></span><span><i class="sw" style="background:var(--acc-soft)"></i>'+cap(NOM[+o.prevMonth.slice(5,7)-1])+' за ті самі дні: <b>'+fmtN(sp)+'</b></span>'+gxPct(sc,sp)+'</div></div>';
+}
+function gxKpis(cur,prev,rev){
+  var k=[["Перегляди профілів",cur.views,prev.views,"Пошук і Карти"],["Маршрути",cur.directions,prev.directions,"Як дістатися"],["Дзвінки",cur.calls,prev.calls,"З профілю"],["Сайт і меню",cur.website+cur.menu,prev.website+prev.menu,"Переходи"]];
+  return '<div class="card kpis gx-k5">'+k.map(function(x){return '<div class="kpi"><div class="l">'+x[0]+'</div><div class="v"><b>'+gxN(x[1])+'</b>'+gxPct(x[1],x[2])+'</div><div class="s">'+x[3]+' · було '+gxN(x[2])+'</div></div>'}).join("")+
+    '<div class="kpi"><div class="l">Відгуки Google</div><div class="v"><b>'+rev[0]+'</b>'+(rev[1]!=null?'<small>'+(+rev[1]).toFixed(2).replace(".",",")+' ★</small>':"")+'</div><div class="s">'+rev[2]+'</div></div></div>';
+}
+
+// ---- ОГЛЯД ----
+function gxHome(){
+  var key="ov:"+S.mk,o=gxGet(key,"g_overview",{month:S.mk});
+  var h=gxHead("Google","Усі точки в одному місці: статистика, відгуки, публікації");
+  if(!o)return h+gxWait(key);
+  var R=o.reviews;
+  h+=gxNoData(o);
+  h+=gxKpis(o.total,o.prevTotal,[R.count,R.avg,'без відповіді <b style="color:'+(R.unanswered?"var(--bad)":"inherit")+'">'+R.unanswered+'</b>'+(R.replyH!=null?' · відповідь за '+gxHrs(R.replyH):"")]);
+  // what needs attention now
+  var hot=[],L=o.locs,waiting=L.reduce(function(s,l){return s+l.waiting},0);
+  if(waiting)hot.push([waiting,"відгуків без відповіді","за останні 30 днів","rev","Відповісти"]);
+  var low=L.filter(function(l){return l.mCount>=3&&l.mAvg!=null&&l.mAvg<4});
+  if(low.length)hot.push([low.length,plural(low.length,"точка","точки","точок")+" із середньою нижче 4 ★ цього місяця",low.slice(0,3).map(function(l){return shortLoc(l.name)}).join(", "),"locs:mAvg","Дивитись"]);
+  var drop=L.filter(function(l){return l.prev.views>200&&l.cur.views<l.prev.views*0.8});
+  if(o.upto&&drop.length)hot.push([drop.length,plural(drop.length,"точка","точки","точок")+" втратили понад 20% переглядів",drop.slice(0,3).map(function(l){return shortLoc(l.name)}).join(", "),"locs:views","Дивитись"]);
+  if(o.posts.rejected)hot.push([o.posts.rejected,"постів відхилив Google","цього місяця","pub","Виправити"]);
+  var nocover=L.filter(function(l){return l.media&&(!l.media.has_cover||!l.media.has_logo)});
+  if(nocover.length)hot.push([nocover.length,"профілів без обкладинки або логотипа","Google показує їх гірше","foto","Додати"]);
+  var oldph=L.filter(function(l){var d=l.media&&gxDays(l.media.last_upload);return d!=null&&d>60});
+  if(oldph.length)hot.push([oldph.length,"профілів без нових фото понад 2 місяці","свіжі фото піднімають профіль у пошуку","foto","Завантажити"]);
+  var bad=o.jobs.filter(function(j){return j.fails>0});
+  if(bad.length)hot.push([bad.length,"оновлення з помилкою",bad.map(function(j){return (GXJOB[j.job]||[j.job])[0]}).join(", "),"set","Деталі"]);
+  var hotH='<div class="gx-hot"><h2>Що потребує уваги</h2>'+(hot.length?hot.slice(0,6).map(function(x){return '<button class="r" data-gx="'+x[3]+'"><span class="n">'+x[0]+'</span><span class="t">'+esc(x[1])+'<span>'+esc(x[2])+'</span></span><span class="go">'+x[4]+' →</span></button>'}).join(""):'<div class="ok">Усе спокійно: на відгуки відповіли, профілі заповнені.</div>')+'</div>';
+  h+='<div class="gx-grid">'+gxChart(o,"views","Перегляди профілів")+hotH+'</div>';
+  // top locations
+  var top=L.slice().sort(function(a,b){return b.cur.views-a.cur.views}).slice(0,8);
+  h+='<div class="card"><div class="ch-h"><h2>Точки за переглядами</h2><button class="lk" data-gx="locs">Усі '+L.length+' точок'+I("right")+'</button></div>'+gxLocTable(top,true)+'</div>';
+  // ratings of the month and posts
+  var st=R.stars,mx=Math.max.apply(null,st.concat([1]));
+  h+='<div class="gx-g3"><div class="card"><div class="ch-h"><h2>Оцінки цього місяця</h2><span class="hn">'+R.count+' '+plural(R.count,"відгук","відгуки","відгуків")+'</span></div><div class="gx-split">'+
+    [5,4,3,2,1].map(function(n){return '<div class="r"><span class="l">'+n+' <span class="gx-star">★</span></span><span class="bar"><i style="width:'+(st[n-1]/mx*100)+'%;background:'+(n<=3?"var(--bad)":"var(--acc)")+'"></i></span><b>'+st[n-1]+'</b></div>'}).join("")+
+    '</div></div><div class="card"><div class="ch-h"><h2>Відповіді</h2></div><div class="gx-split">'+
+    '<div class="r"><span class="l">Без відповіді</span><b style="width:auto;margin-left:auto;color:'+(R.unanswered?"var(--bad)":"var(--good)")+'">'+R.unanswered+'</b></div>'+
+    '<div class="r"><span class="l">Автовідповіді</span><b style="width:auto;margin-left:auto">'+R.auto+'</b></div>'+
+    '<div class="r"><span class="l">Відповідь за</span><b style="width:auto;margin-left:auto">'+(R.replyH!=null?gxHrs(R.replyH):"—")+'</b></div>'+
+    '<div class="r"><span class="l">З текстом</span><b style="width:auto;margin-left:auto">'+R.withText+'</b></div></div></div>'+
+    '<div class="card"><div class="ch-h"><h2>Публікації</h2><button class="lk" data-gx="pub">Усі'+I("right")+'</button></div><div class="gx-split">'+
+    '<div class="r"><span class="l">Опубліковано</span><b style="width:auto;margin-left:auto">'+o.posts.live+'</b></div>'+
+    '<div class="r"><span class="l">Відхилено</span><b style="width:auto;margin-left:auto;color:'+(o.posts.rejected?"var(--bad)":"inherit")+'">'+o.posts.rejected+'</b></div>'+
+    '<div class="r"><span class="l">Усього на точках</span><b style="width:auto;margin-left:auto">'+o.posts.all+'</b></div>'+
+    '<div class="r"><button class="btnk" data-gx-new style="width:100%;margin-top:4px">'+I("plus")+'Новий пост на всі точки</button></div></div></div></div>';
+  return h;
+}
+function gxHrs(h){return h<1?"<1 год":h<24?Math.round(h)+" год":f1(h/24)+" дн"}
+function gxNoData(o){
+  if(o.upto)return "";
+  var j=(o.jobs||[]).filter(function(x){return x.job==="metrics"})[0];
+  return '<div class="gx-note"><b>Статистика Google ще збирається.</b> '+(j&&j.last_error?'Остання спроба з помилкою: '+esc(j.last_error.slice(0,160))+'. ':'Перший збір бере 18 місяців історії, далі дані оновлюються щоранку о 07:00. ')+'Відгуки, публікації й фото вже працюють.</div>';
+}
+function gxLocTable(rows,short){
+  var ph=PHONE.matches;
+  return '<div class="gx-scroll"><table class="gx-tbl'+(ph?" ph-cards":"")+'"><thead><tr><th>Точка</th><th class="n">Рейтинг</th><th class="n">Відгуки за міс</th><th class="n">Перегляди</th><th class="n">Маршрути</th><th class="n">Дзвінки</th>'+(short?"":'<th class="n">Сайт і меню</th><th class="n">Фото</th>')+'<th class="n">Без відповіді</th></tr></thead><tbody>'+
+    rows.map(function(l){return '<tr data-gxloc="'+l.id+'"><td class="first"><div class="nm">'+esc(shortLoc(l.name))+'</div><div class="s2">'+esc(gxCity(l))+'</div></td>'+
+      '<td class="n" data-l="Рейтинг">'+gxRate(l.rating)+'</td>'+
+      '<td class="n" data-l="Відгуки">'+l.mCount+(l.mAvg!=null?' · '+f1(l.mAvg)+'★':"")+'</td>'+
+      '<td class="n" data-l="Перегляди">'+gxN(l.cur.views)+' '+gxPct(l.cur.views,l.prev.views)+'</td>'+
+      '<td class="n" data-l="Маршрути">'+gxN(l.cur.directions)+' '+gxPct(l.cur.directions,l.prev.directions)+'</td>'+
+      '<td class="n" data-l="Дзвінки">'+gxN(l.cur.calls)+' '+gxPct(l.cur.calls,l.prev.calls)+'</td>'+
+      (short?"":'<td class="n" data-l="Сайт і меню">'+gxN(l.cur.website+l.cur.menu)+'</td><td class="n" data-l="Фото">'+(l.media?l.media.total:"—")+'</td>')+
+      '<td class="n" data-l="Без відповіді">'+(l.waiting?'<b class="gx-no">'+l.waiting+'</b>':'<span class="gx-ok">0</span>')+'</td></tr>'}).join("")+'</tbody></table></div>';
+}
+
+// ---- ТОЧКИ ----
+function gxLocs(){
+  var key="ov:"+S.mk,o=gxGet(key,"g_overview",{month:S.mk});
+  var h=gxHead("Google · Точки","Кожна точка: рейтинг, відгуки, перегляди, маршрути і дзвінки");
+  if(!o)return h+gxWait(key);
+  h+=gxNoData(o);
+  var t=GX.text.trim().toLowerCase(),rows=o.locs.filter(function(l){return !t||l.name.toLowerCase().indexOf(t)>=0});
+  var s=GX.sort,f={views:function(l){return -l.cur.views},rating:function(l){return l.rating==null?9:l.rating},mAvg:function(l){return l.mAvg==null?9:l.mAvg},directions:function(l){return -l.cur.directions},calls:function(l){return -l.cur.calls},waiting:function(l){return -l.waiting}}[s]||function(l){return -l.cur.views};
+  rows.sort(function(a,b){return f(a)-f(b)||a.name.localeCompare(b.name)});
+  var segs=[["views","Перегляди"],["directions","Маршрути"],["calls","Дзвінки"],["rating","Рейтинг"],["mAvg","Оцінка за місяць"],["waiting","Без відповіді"]];
+  h+='<div class="card"><div class="tb"><div class="seg">'+segs.map(function(x){return '<button class="'+(s===x[0]?"on":"")+'" data-gx-sort="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div><span class="sp" style="flex:1"></span><input class="gx-in" id="gxtext" placeholder="Пошук точки" value="'+esc(GX.text)+'" style="max-width:220px;height:36px"></div>'+
+    gxLocTable(rows,false)+'<div class="tfoot"><span>Натисніть на точку, щоб побачити все про неї</span><span>'+rows.length+'</span></div></div>';
+  return h;
+}
+
+// ---- ОДНА ТОЧКА ----
+function gxLoc(){
+  var id=GX.loc,key="loc:"+id+":"+S.mk,o=gxGet(key,"g_loc",{id:id,month:S.mk});
+  var nm=gxLocName(id)||"Точка";
+  if(!o)return gxHead(shortLoc(nm),"",null,false,["locs","Точки"])+gxWait(key);
+  var L=o.loc,ov=gxGet("ov:"+S.mk,"g_overview",{month:S.mk}),rank="";
+  if(ov&&o.upto){var srt=ov.locs.slice().sort(function(a,b){return b.cur.views-a.cur.views}),i=srt.map(function(x){return x.id}).indexOf(L.id);if(i>=0)rank=(i+1)+" з "+srt.length+" за переглядами"}
+  var link=L.place?'<a class="lk" target="_blank" href="https://www.google.com/maps/place/?q=place_id:'+esc(L.place)+'">Відкрити в Google'+I("right")+'</a>':"";
+  var sub=gxRate(o.total&&o.total.rating)+' · '+(o.total?o.total.reviews:0)+' відгуків'+(rank?' · '+rank:"");
+  var h=gxHead(shortLoc(L.name),sub,'<button class="btn2" data-gx-other>'+I("pin")+'Інша точка</button>'+link,false,["locs","Точки"]);
+  h+=gxNoData(o);
+  var mrev=o.reviews.filter(function(r){return r.published_at>=o.from&&r.published_at<o.to});
+  var mavg=mrev.length?mrev.reduce(function(s,r){return s+(r.rating||0)},0)/mrev.length:null;
+  h+=gxKpis(o.cur,o.prev,[mrev.length,mavg,'без відповіді <b>'+o.reviews.filter(function(r){return !r.reply}).length+'</b> з останніх 20']);
+  // traffic split and six months
+  var c=o.cur,tot=Math.max(1,c.views);
+  var split='<div class="card"><div class="ch-h"><h2>Звідки бачать</h2></div><div class="gx-split">'+
+    [["Google Карти",c.maps],["Google Пошук",c.search],["З телефона",c.mobile],["З компʼютера",c.views-c.mobile]].map(function(x){return '<div class="r"><span class="l">'+x[0]+'</span><span class="bar"><i style="width:'+(x[1]/tot*100)+'%"></i></span><b>'+Math.round(x[1]/tot*100)+'%</b></div>'}).join("")+'</div>';
+  var mk=Object.keys(o.months||{}).sort(),mm=Math.max.apply(null,mk.map(function(k){return o.months[k].views}).concat([1]));
+  split+='<div class="ch-h" style="padding-top:4px"><h2>Перегляди за 6 місяців</h2></div><div class="gx-mini">'+mk.map(function(k){return '<div class="m'+(k===S.mk?" on":"")+'" title="'+fmtN(o.months[k].views)+'"><i style="height:'+(o.months[k].views/mm*100)+'%"></i><span>'+SHORT[+k.slice(5,7)-1]+'</span></div>'}).join("")+'</div><div style="height:12px"></div></div>';
+  h+='<div class="gx-grid">'+gxChart(o,"views","Перегляди")+split+'</div>';
+  // keywords, reviews, posts, photos, hours
+  var kw=o.keywords.rows,km=Math.max.apply(null,kw.map(function(k){return k.impressions||k.below||0}).concat([1]));
+  var kwH='<div class="card"><div class="ch-h"><h2>За якими словами знаходять</h2><span class="hn">'+(o.keywords.month?cap(NOM[+o.keywords.month.slice(5,7)-1]):"")+'</span></div>'+
+    (kw.length?kw.map(function(k){var v=k.impressions!=null?k.impressions:k.below;return '<div class="gx-kw"><span class="k">'+esc(k.keyword)+'</span><span class="bar"><i style="width:'+(v/km*100)+'%"></i></span><span class="v">'+(k.impressions!=null?fmtN(k.impressions):"< "+k.below)+'</span></div>'}).join(""):'<div class="empty">Google ще не дав пошукових слів. Вони приходять раз на місяць.</div>')+'</div>';
+  var revH='<div class="card"><div class="ch-h"><h2>Останні відгуки</h2><button class="lk" data-gx-revloc="'+L.id+'">Усі'+I("right")+'</button></div><div class="list">'+
+    (o.reviews.length?o.reviews.slice(0,8).map(function(r){return gRow(Object.assign({loc:L.name},r))}).join(""):'<div class="empty">Відгуків ще немає</div>')+'</div></div>';
+  h+='<div class="gx-grid">'+revH+kwH+'</div>';
+  var postH='<div class="card"><div class="ch-h"><h2>Публікації</h2><button class="lk" data-gx="pub">Усі'+I("right")+'</button></div>'+
+    (o.posts.length?o.posts.slice(0,5).map(function(p){var s=GXSTATE[p.state]||["plan",p.state];return '<div class="gx-row"><span class="b">'+esc(String(p.summary||"").slice(0,70))+'<div class="m">'+(GXTOPIC[p.topic]||"")+(p.sent_at?' · '+dLong(p.sent_at):"")+'</div></span><span class="pill '+s[0]+'">'+s[1]+'</span></div>'}).join(""):'<div class="empty">Постів ще не було</div>')+'</div>';
+  var m=o.media,photoH='<div class="card"><div class="ch-h"><h2>Фото</h2><button class="lk" data-gx="foto">Усі точки'+I("right")+'</button></div>'+
+    (m?'<div class="gx-split"><div class="r"><span class="l">Усього</span><b style="width:auto;margin-left:auto">'+m.total+'</b></div><div class="r"><span class="l">Від гостей</span><b style="width:auto;margin-left:auto">'+m.customers+'</b></div><div class="r"><span class="l">Логотип</span>'+(m.has_logo?'<span class="gx-ok" style="margin-left:auto">є</span>':'<span class="gx-no" style="margin-left:auto">немає</span>')+'</div><div class="r"><span class="l">Обкладинка</span>'+(m.has_cover?'<span class="gx-ok" style="margin-left:auto">є</span>':'<span class="gx-no" style="margin-left:auto">немає</span>')+'</div><div class="r"><span class="l">Нове фото</span><b style="width:auto;margin-left:auto">'+(m.last_upload?dLong(m.last_upload):"—")+'</b></div>'+
+      ((m.thumbs||[]).length?'<div class="gx-th">'+m.thumbs.map(function(u){return '<img src="'+esc(u)+'" alt="" loading="lazy">'}).join("")+'</div>':"")+'</div>':'<div class="empty">Дані про фото зʼявляться після ранкового оновлення</div>')+'</div>';
+  var hoursH='<div class="card"><div class="ch-h"><h2>Графік у Google</h2><button class="lk" data-gx="prof">Змінити'+I("right")+'</button></div>'+gxHoursList(o.profile)+'</div>';
+  h+='<div class="gx-g3">'+postH+photoH+hoursH+'</div>';
+  return h;
+}
+var GXWD=["MONDAY","TUESDAY","WEDNESDAY","THURSDAY","FRIDAY","SATURDAY","SUNDAY"],GXWDU=["Пн","Вт","Ср","Чт","Пт","Сб","Нд"];
+function gxT(t){return t?String(t.hours||0).padStart(2,"0")+":"+String(t.minutes||0).padStart(2,"0"):"00:00"}
+function gxToday(){var d=new Date(ME.today+"T12:00:00Z").getUTCDay();return (d+6)%7}
+function gxHoursList(p){
+  if(!p||!p.regular_hours)return '<div class="empty">'+(p&&p.last_error?esc(p.last_error.slice(0,140)):"Графік зʼявиться після ранкового оновлення")+'</div>';
+  var per=p.regular_hours.periods||[],td=gxToday();
+  var h='<div class="gx-hours">'+GXWD.map(function(d,i){var x=per.filter(function(q){return q.openDay===d});return '<span class="'+(i===td?"today":"")+'">'+GXWDU[i]+'</span><b class="'+(i===td?"today":"")+'" style="font-weight:'+(i===td?700:500)+'">'+(x.length?x.map(function(q){return gxT(q.openTime)+"–"+gxT(q.closeTime)}).join(", "):"зачинено")+'</b>'}).join("")+'</div>';
+  var sp=gxSpecial(p);if(sp.length)h+='<div class="gx-row" style="font-size:12.5px"><span class="b"><b>Святкові дні:</b> '+sp.map(esc).join("; ")+'</span></div>';
+  return h;
+}
+function gxSpecial(p){
+  var l=(p&&p.special_hours&&p.special_hours.specialHourPeriods)||[];
+  return l.map(function(x){var d=x.startDate,iso=d.year+"-"+String(d.month).padStart(2,"0")+"-"+String(d.day).padStart(2,"0");return [iso,String(d.day).padStart(2,"0")+"."+String(d.month).padStart(2,"0")+" "+(x.closed?"зачинено":gxT(x.openTime)+"–"+gxT(x.closeTime))]})
+    .filter(function(x){return x[0]>=ME.today}).sort().map(function(x){return x[1]});
+}
+
+// ---- ВІДГУКИ ----
+function renderGReviews(){return renderGoogleList(head("Google відгуки","Усі відгуки за 60 днів. Відповідати можна тут або в боті",null,null,true),false)}
+function gxRev(){
+  var h=gxHead("Google · Відгуки","Усі відгуки за 60 днів з усіх точок. Відповідь одразу йде в Google",'<button class="btn2" data-gx="set">'+I("cog")+'Правила відповідей</button>',true);
+  return renderGoogleList(h,true);
+}
+function renderGoogleList(h,filters){
+  if(!greviews){api("google_list").then(function(x){greviews=x;if(S.tab==="google")render()}).catch(showError);return h+'<div class="card"><div class="empty">Завантаження…</div></div>'}
+  var base=greviews.filter(function(r){return (!filters||!GX.rloc||r.location_id===GX.rloc)&&(!filters||GX.rstar==="all"||(GX.rstar==="low"?(r.rating||0)<=3:(r.rating||0)>=4))});
+  var wait=base.filter(gWaiting),done=base.filter(function(r){return r.reply});
+  var list=GSEG==="wait"?wait:GSEG==="done"?done:base;
+  h+='<div class="card"><div class="tb"><div class="seg"><button data-gseg="wait" class="'+(GSEG==="wait"?"on":"")+'">Без відповіді <i>'+wait.length+'</i></button><button data-gseg="done" class="'+(GSEG==="done"?"on":"")+'">Відповіли <i>'+done.length+'</i></button><button data-gseg="all" class="'+(GSEG==="all"?"on":"")+'">Усі <i>'+base.length+'</i></button></div>'+
+    (filters?'<span class="sp" style="flex:1"></span><div class="seg"><button data-gx-star="all" class="'+(GX.rstar==="all"?"on":"")+'">Усі оцінки</button><button data-gx-star="low" class="'+(GX.rstar==="low"?"on":"")+'">1–3 ★</button><button data-gx-star="high" class="'+(GX.rstar==="high"?"on":"")+'">4–5 ★</button></div><button class="btn2" data-gx-rloc>'+I("pin")+esc(GX.rloc?shortLoc(gxRevLocName(GX.rloc)):"Усі точки")+I("down")+'</button>':"")+'</div>'+
+    (list.length?'<div class="list">'+list.map(gRow).join("")+'</div>':'<div class="empty">'+(GSEG==="wait"?"На всі нові відгуки вже відповіли":"Відгуків немає")+'</div>')+
+    '<div class="tfoot"><span>Нові відгуки приходять кожні 10 хвилин. 5 ★ без тексту отримують автовідповідь</span><span>'+list.length+'</span></div></div>';
+  return h;
+}
+function gxRevLocName(id){var r=(greviews||[]).filter(function(x){return x.location_id===id})[0];return r?r.loc:gxLocName(id)}
+function gxRevLocPick(){
+  var seen={},list=[];(greviews||[]).forEach(function(r){if(!seen[r.location_id]){seen[r.location_id]=1;list.push([r.location_id,r.loc])}});
+  list.sort(function(a,b){return a[1].localeCompare(b[1])});
+  pickList("Точка",list.map(function(x){return x[0]}),GX.rloc,function(v){GX.rloc=v;render()},"Усі точки",list.map(function(x){return '<b style="font-weight:600">'+esc(shortLoc(x[1]))+'</b>'}));
+}
+
+// ---- ПУБЛІКАЦІЇ ----
+function gxPub(){
+  var key="pub",list=gxGet(key,"g_posts");
+  var h=gxHead("Google · Публікації","Один пост одразу на всі або вибрані точки. Google перевіряє пост до кількох годин",'<button class="btnk btna" data-gx-new>'+I("plus")+'Новий пост</button>',true);
+  if(!list)return h+gxWait(key);
+  h+='<div class="card"><div class="ch-h"><h2>Усі пости</h2><span class="hn">'+list.length+'</span></div>'+
+    (list.length?list.map(function(p){
+      var c={};p.targets.forEach(function(t){c[t.state]=(c[t.state]||0)+1});
+      var st=Object.keys(c).map(function(k){var s=GXSTATE[k]||["plan",k];return '<span class="pill '+s[0]+'">'+s[1]+' '+c[k]+'</span>'}).join("");
+      var when=p.status==="scheduled"&&p.publish_at&&Date.parse(p.publish_at)>Date.now()?'<span class="pill plan">заплановано на '+dLong(p.publish_at)+'</span>':"";
+      return '<button class="gx-post" data-gx-post="'+p.id+'"><span class="gx-thumb '+p.topic+'">'+(p.photo_url?'<img src="'+esc(p.photo_url)+'" alt="" loading="lazy">':esc(GXTOPIC[p.topic]))+'</span><span class="b"><b>'+esc(p.title||p.summary)+'</b><span class="m">'+esc(GXTOPIC[p.topic])+' · '+p.targets.length+' '+plural(p.targets.length,"точка","точки","точок")+' · '+esc(p.author||"")+' · '+dLong(p.created_at)+(p.repeat_weekly?' · щотижня':"")+'</span></span><span class="st">'+(when||st)+'</span></button>'}).join(""):
+      '<div class="empty">Постів ще немає. Натисніть «Новий пост», щоб опублікувати новину, пропозицію чи подію одразу на всіх точках.</div>')+'</div>';
+  return h;
+}
+function gxPostOpen(id){
+  var list=(GX.cache.pub&&GX.cache.pub.data)||[],p=list.filter(function(x){return x.id===id})[0];if(!p)return;
+  var bad=p.targets.filter(function(t){return t.state==="error"||t.state==="REJECTED"});
+  var rows=p.targets.slice().sort(function(a,b){return gxLocName(a.location_id).localeCompare(gxLocName(b.location_id))}).map(function(t){var s=GXSTATE[t.state]||["plan",t.state];
+    return '<div><span style="flex:1;min-width:0"><b style="font-weight:600">'+esc(shortLoc(gxLocName(t.location_id)||("Точка "+t.location_id)))+'</b>'+(t.error?'<br><span class="muted" style="font-size:12px">'+esc(t.error)+'</span>':"")+'</span>'+(t.search_url?'<a class="lk" target="_blank" href="'+esc(t.search_url)+'">Google</a>':"")+'<span class="pill '+s[0]+'">'+s[1]+'</span></div>'}).join("");
+  var body='<div class="gx-prev">'+(p.photo_url?'<div class="im"><img src="'+esc(p.photo_url)+'" alt=""></div>':"")+(p.title?'<div class="tt">'+esc(p.title)+'</div>':"")+'<div class="tx">'+esc(p.summary)+'</div>'+(p.cta_type?'<span class="bt">'+esc((GXCTA.filter(function(c){return c[0]===p.cta_type})[0]||["",""])[1])+'</span>':"")+'</div>'+
+    (p.starts_at?'<div class="muted" style="font-size:13px">'+esc(GXTOPIC[p.topic])+': '+dLong(p.starts_at).split(" ")[0]+' – '+dLong(p.ends_at).split(" ")[0]+(p.coupon?' · промокод '+esc(p.coupon):"")+'</div>':"")+
+    '<div><div class="lbl">Точки</div><div class="gx-res">'+rows+'</div></div>';
+  openPanel({kind:"drawer",wide:true,id:"Google · "+esc(GXTOPIC[p.topic]),title:p.title||String(p.summary).slice(0,60),body:body,
+    foot:'<button class="btn2" id="gxdel" style="color:var(--bad)">Видалити з Google</button><span class="sp"></span>'+(bad.length?'<button class="btnk" id="gxretry">Надіслати ще раз ('+bad.length+')</button>':'<button class="btn2" data-close2>Закрити</button>'),
+    mount:function(el){
+      var c2=el.querySelector("[data-close2]");if(c2)c2.addEventListener("click",closePanel);
+      var del=el.querySelector("#gxdel");del.addEventListener("click",function(){if(!del.dataset.sure){del.dataset.sure=1;del.textContent="Точно видалити з усіх точок?";return}busy(del,true);
+        api("g_post_delete",{post_id:p.id}).then(function(x){gxDrop("pub");closePanel();render();toast("Пост видалено з Google ("+x.removed+")")}).catch(function(e){busy(del,false);toast(e.message)})});
+      var rt=el.querySelector("#gxretry");if(rt)rt.addEventListener("click",function(){busy(rt,true);
+        api("g_post_retry",{post_id:p.id,location_ids:bad.map(function(t){return t.location_id})}).then(function(){gxDrop("pub");closePanel();render();toast("Надіслано ще раз")}).catch(function(e){busy(rt,false);toast(e.message)})});
+    }});
+}
+function gxLocsLbl(ids,all){if(!ids.length)return "Не вибрано";if(ids.length===all.length)return "Усі "+all.length+" точок";return ids.length+" "+plural(ids.length,"точка","точки","точок")+": "+ids.slice(0,3).map(function(id){return shortLoc(gxLocName(id))}).join(", ")+(ids.length>3?"…":"")}
+function gxPickLocs(cur,cb){
+  gxEnsureLocs(function(all){
+    var sel={};cur.forEach(function(id){sel[id]=1});
+    var cities={};all.forEach(function(l){var c=gxCity(l);(cities[c]=cities[c]||[]).push(l)});
+    var names=Object.keys(cities).sort(function(a,b){return cities[b].length-cities[a].length||a.localeCompare(b)});
+    function body(){var n=Object.keys(sel).length;
+      return '<div class="gx-pts" style="margin-bottom:6px"><button data-pa class="'+(n===all.length?"on":"")+'">Усі точки ('+all.length+')</button>'+names.map(function(c){var on=cities[c].every(function(l){return sel[l.id]});return '<button data-pc="'+esc(c)+'" class="'+(on?"on":"")+'">'+esc(c)+' ('+cities[c].length+')</button>'}).join("")+'<button data-pn>Зняти всі</button></div>'+
+        names.map(function(c){return '<div class="lbl" style="margin-top:10px">'+esc(c)+'</div>'+cities[c].map(function(l){return '<button class="li'+(sel[l.id]?" on":"")+'" data-pl="'+l.id+'"><span class="tx">'+esc(shortLoc(l.name))+'</span>'+(sel[l.id]?'<span class="ck">✓</span>':"")+'</span></button>'}).join("")}).join("")}
+    openPanel({title:"Точки",body:'<div id="gxpk">'+body()+'</div>',narrow:true,foot:'<span class="sp" id="gxpkn"></span><button class="btnk" id="gxpkok">Готово</button>',mount:function(el){
+      var box=el.querySelector("#gxpk");function upd(){box.innerHTML=body();el.querySelector("#gxpkn").textContent="Вибрано: "+Object.keys(sel).length}upd();
+      box.addEventListener("click",function(e){var b;
+        if(e.target.closest("[data-pa]")){all.forEach(function(l){sel[l.id]=1})}
+        else if(e.target.closest("[data-pn]")){sel={}}
+        else if((b=e.target.closest("[data-pc]"))){var ls=cities[b.dataset.pc],on=ls.every(function(l){return sel[l.id]});ls.forEach(function(l){if(on)delete sel[l.id];else sel[l.id]=1})}
+        else if((b=e.target.closest("[data-pl]"))){var id=+b.dataset.pl;if(sel[id])delete sel[id];else sel[id]=1}
+        else return;upd()});
+      el.querySelector("#gxpkok").addEventListener("click",function(){closePanel();cb(Object.keys(sel).map(Number))})}});
+  });
+}
+function gxCompose(){
+  gxEnsureLocs(function(all){
+    var P={topic:"STANDARD",ids:all.map(function(l){return l.id}),cta:"",when:"now",photo:null};
+    var body='<div><div class="lbl">Тип поста</div><div class="seg" id="gxtp"><button data-t="STANDARD" class="on">Новина</button><button data-t="OFFER">Пропозиція</button><button data-t="EVENT">Подія</button></div></div>'+
+      '<div id="gxev" hidden><div class="lbl" id="gxtl">Назва</div><input class="gx-in" id="gxtitle" maxlength="58" placeholder="Наприклад: −20% на шаурму XXL">'+
+        '<div class="gx-two" style="margin-top:10px"><div><div class="lbl">З якого числа</div><input class="gx-in" type="date" id="gxs" value="'+ME.today+'"></div><div><div class="lbl">По яке</div><input class="gx-in" type="date" id="gxe" value="'+ME.today+'"></div></div>'+
+        '<div id="gxof" hidden><div class="gx-two" style="margin-top:10px"><div><div class="lbl">Промокод</div><input class="gx-in" id="gxcp" placeholder="необовʼязково"></div><div><div class="lbl">Посилання на пропозицію</div><input class="gx-in" id="gxou" placeholder="https://…"></div></div><div class="lbl">Умови</div><input class="gx-in" id="gxterms" placeholder="необовʼязково"></div></div>'+
+      '<div><div class="lbl">Текст <span class="opt-n" id="gxcnt">0 / 1500</span></div><textarea id="gxsum" rows="5" maxlength="1500" placeholder="Що нового в Кебабці? Google не пропускає телефони в тексті новини"></textarea></div>'+
+      '<div><div class="lbl">Фото</div><input type="file" id="gxph" accept="image/jpeg,image/png" hidden><button class="btn2" id="gxphb">'+I("img")+'Додати фото</button> <span class="muted" style="font-size:12.5px">JPG або PNG, від 250×250</span></div>'+
+      '<div class="gx-two"><div><div class="lbl">Кнопка</div><button class="btn2 flt" id="gxcta" style="width:100%;justify-content:space-between"><b>Без кнопки</b>'+I("down")+'</button></div><div id="gxurlw" hidden><div class="lbl">Посилання кнопки</div><input class="gx-in" id="gxurl" placeholder="https://…"></div></div>'+
+      '<div><div class="lbl">Точки</div><button class="btn2 flt" id="gxlocs" style="width:100%;justify-content:space-between"><b>'+esc(gxLocsLbl(P.ids,all))+'</b>'+I("down")+'</button></div>'+
+      '<div><div class="lbl">Коли</div><div class="seg" id="gxwhen"><button data-w="now" class="on">Зараз</button><button data-w="later">Запланувати</button></div> <input class="gx-in" type="datetime-local" id="gxat" hidden style="max-width:230px;display:inline-block;margin-left:8px"></div>'+
+      '<div class="gx-row" style="padding:10px 0;border:0"><span class="b">Повторювати щотижня<div class="m">Той самий пост виходить знову через 7 днів</div></span><button class="gx-sw" id="gxrep" aria-label="Повторювати щотижня"></button></div>'+
+      '<div><div class="lbl">Як побачать гості</div><div class="gx-prev" id="gxprev"></div></div>';
+    openPanel({kind:"drawer",wide:true,id:"Google · публікація",title:"Новий пост",body:body,foot:'<span class="sp"></span><button class="btn2" data-close2>Скасувати</button><button class="btnk btna" id="gxgo">Опублікувати</button>',mount:function(el){
+      var $=function(s){return el.querySelector(s)};
+      $("[data-close2]").addEventListener("click",closePanel);
+      function prev(){var ctaL=(GXCTA.filter(function(c){return c[0]===P.cta})[0]||["",""])[1];
+        $("#gxprev").innerHTML='<div class="im">'+(P.photo?'<img src="'+P.photo.preview+'" alt="">':"Кебабця")+'</div>'+(P.topic!=="STANDARD"&&$("#gxtitle").value?'<div class="tt">'+esc($("#gxtitle").value)+'</div>':"")+'<div class="tx">'+(esc($("#gxsum").value)||'<span style="color:#80868b">Текст поста</span>')+'</div>'+(P.cta?'<span class="bt">'+esc(ctaL)+'</span>':"");
+        $("#gxcnt").textContent=$("#gxsum").value.length+" / 1500"}
+      prev();
+      ["#gxsum","#gxtitle"].forEach(function(s){$(s).addEventListener("input",prev)});
+      $("#gxtp").addEventListener("click",function(e){var b=e.target.closest("[data-t]");if(!b)return;P.topic=b.dataset.t;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});
+        $("#gxev").hidden=P.topic==="STANDARD";$("#gxof").hidden=P.topic!=="OFFER";$("#gxtl").textContent=P.topic==="OFFER"?"Назва пропозиції":"Назва події";prev()});
+      $("#gxphb").addEventListener("click",function(){$("#gxph").click()});
+      $("#gxph").addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";if(!f)return;shrink(f).then(function(x){P.photo=x;$("#gxphb").innerHTML=I("img")+"Змінити фото";prev()}).catch(function(){toast("Не вдалося прочитати фото")})});
+      $("#gxcta").addEventListener("click",function(){var b=this;pickList("Кнопка",GXCTA.map(function(c){return c[0]}),P.cta,function(v){P.cta=v||"";b.querySelector("b").textContent=(GXCTA.filter(function(c){return c[0]===P.cta})[0]||["","Без кнопки"])[1];$("#gxurlw").hidden=!P.cta||P.cta==="CALL";prev()},null,GXCTA.map(function(c){return esc(c[1])}))});
+      $("#gxlocs").addEventListener("click",function(){var b=this;gxPickLocs(P.ids,function(ids){P.ids=ids;b.querySelector("b").textContent=gxLocsLbl(ids,all)})});
+      $("#gxwhen").addEventListener("click",function(e){var b=e.target.closest("[data-w]");if(!b)return;P.when=b.dataset.w;[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});$("#gxat").hidden=P.when==="now";$("#gxgo").textContent=P.when==="now"?"Опублікувати":"Запланувати"});
+      $("#gxrep").addEventListener("click",function(){this.classList.toggle("on")});
+      $("#gxgo").addEventListener("click",function(){var btn=this;
+        var args={topic:P.topic,summary:$("#gxsum").value,location_ids:P.ids,cta_type:P.cta,cta_url:$("#gxurl").value,repeat_weekly:$("#gxrep").classList.contains("on"),photo:P.photo?{data:P.photo.data,mime:P.photo.mime}:null};
+        if(P.topic!=="STANDARD"){args.title=$("#gxtitle").value;args.starts_on=$("#gxs").value;args.ends_on=$("#gxe").value}
+        if(P.topic==="OFFER"){args.coupon=$("#gxcp").value;args.offer_url=$("#gxou").value;args.terms=$("#gxterms").value}
+        if(P.when==="later"){if(!$("#gxat").value){toast("Виберіть дату й час");return}args.publish_at=new Date($("#gxat").value).toISOString()}
+        busy(btn,true);
+        api("g_post_save",args).then(function(p){gxDrop("pub");closePanel();GX.v="pub";render();
+          var c={};(p&&p.targets||[]).forEach(function(t){c[t.state]=(c[t.state]||0)+1});
+          toast(P.when==="now"?"Надіслано на "+((c.PROCESSING||0)+(c.LIVE||0))+" точок"+(c.error?", з помилкою: "+c.error:""):"Пост заплановано")}).catch(function(e){busy(btn,false);toast(e.message)})});
+    }});
+  });
+}
+
+// ---- ФОТО ----
+function gxFoto(){
+  var key="media",o=gxGet(key,"g_media"),ov=gxGet("ov:"+S.mk,"g_overview",{month:S.mk});
+  var h=gxHead("Google · Фото","Фото, логотип і обкладинка в профілях. Нові фото допомагають профілю в пошуку",'<button class="btn2" data-gx-refresh="media">Оновити дані</button><button class="btnk btna" data-gx-upload>'+I("plus")+'Завантажити фото</button>',true);
+  if(!o||!ov)return h+gxWait(o?"ov:"+S.mk:key);
+  var by={};o.media.forEach(function(m){by[m.location_id]=m});
+  var ph=PHONE.matches,rows=ov.locs.slice().sort(function(a,b){var x=by[a.id],y=by[b.id];return (x?x.total:-1)-(y?y.total:-1)});
+  h+='<div class="card"><div class="ch-h"><h2>Фото на точках</h2><span class="hn">спершу ті, де фото найменше</span></div><div class="gx-scroll"><table class="gx-tbl'+(ph?" ph-cards":"")+'"><thead><tr><th>Точка</th><th class="n">Фото</th><th class="n">Від гостей</th><th>Логотип</th><th>Обкладинка</th><th>Останнє фото</th><th>Нові фото</th></tr></thead><tbody>'+
+    rows.map(function(l){var m=by[l.id];if(!m)return '<tr><td class="first"><div class="nm">'+esc(shortLoc(l.name))+'</div><div class="s2">'+esc(gxCity(l))+'</div></td><td colspan="6" class="muted">ще не перевірено</td></tr>';
+      var d=gxDays(m.last_upload);
+      return '<tr><td class="first"><div class="nm">'+esc(shortLoc(l.name))+'</div><div class="s2">'+esc(gxCity(l))+'</div></td><td class="n" data-l="Фото">'+m.total+'</td><td class="n" data-l="Від гостей">'+m.customers+'</td>'+
+        '<td data-l="Логотип">'+(m.has_logo?'<span class="gx-ok">є</span>':'<span class="gx-no">немає</span>')+'</td><td data-l="Обкладинка">'+(m.has_cover?'<span class="gx-ok">є</span>':'<span class="gx-no">немає</span>')+'</td>'+
+        '<td data-l="Останнє фото"><span class="'+(d==null?"":d>60?"gx-no":d>30?"gx-wn":"")+'">'+(m.last_upload?(d===0?"сьогодні":d+" дн тому"):"—")+'</span></td><td class="hide-ph"><div class="gx-th">'+(m.thumbs||[]).slice(0,4).map(function(u){return '<img src="'+esc(u)+'" alt="" loading="lazy">'}).join("")+'</div></td></tr>'}).join("")+'</tbody></table></div></div>';
+  if(o.uploads.length)h+='<div class="card"><div class="ch-h"><h2>Завантажені з апки</h2></div>'+o.uploads.map(function(u){var n=(u.location_ids||[]).length;return '<div class="gx-row"><img src="'+esc(u.url)+'" alt="" style="width:40px;height:40px;border-radius:8px;object-fit:cover"><span class="b">'+esc((GXCAT.filter(function(c){return c[0]===u.category})[0]||["",u.category])[1])+' · '+u.done+' з '+n+' точок<div class="m">'+esc(u.author||"")+' · '+dLong(u.created_at)+((u.errors||[]).length?' · помилки: '+u.errors.length:"")+'</div></span></div>'}).join("")+'</div>';
+  return h;
+}
+function gxUpload(){
+  gxEnsureLocs(function(all){
+    var U={cat:"FOOD_AND_DRINK",ids:all.map(function(l){return l.id}),photo:null};
+    var body='<div><div class="lbl">Фото</div><input type="file" id="gxuf" accept="image/jpeg,image/png" hidden><button class="btn2" id="gxufb" style="width:100%;height:120px;flex-direction:column;border-style:dashed">'+I("img")+'Вибрати фото</button></div>'+
+      '<div><div class="lbl">Що на фото</div><button class="btn2 flt" id="gxucat" style="width:100%;justify-content:space-between"><b>Їжа і напої</b>'+I("down")+'</button><div class="muted" style="font-size:12.5px;margin-top:6px">Обкладинка й логотип замінять поточні на вибраних точках.</div></div>'+
+      '<div><div class="lbl">Точки</div><button class="btn2 flt" id="gxuloc" style="width:100%;justify-content:space-between"><b>'+esc(gxLocsLbl(U.ids,all))+'</b>'+I("down")+'</button></div><div id="gxures"></div>';
+    openPanel({kind:"drawer",id:"Google · фото",title:"Завантажити фото на точки",body:body,foot:'<span class="sp"></span><button class="btn2" data-close2>Скасувати</button><button class="btnk btna" id="gxugo">Завантажити</button>',mount:function(el){
+      var $=function(s){return el.querySelector(s)};
+      $("[data-close2]").addEventListener("click",closePanel);
+      $("#gxufb").addEventListener("click",function(){$("#gxuf").click()});
+      $("#gxuf").addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";if(!f)return;shrink(f).then(function(x){U.photo=x;$("#gxufb").innerHTML='<img src="'+x.preview+'" alt="" style="max-height:110px;border-radius:8px">'}).catch(function(){toast("Не вдалося прочитати фото")})});
+      $("#gxucat").addEventListener("click",function(){var b=this;pickList("Що на фото",GXCAT.map(function(c){return c[0]}),U.cat,function(v){U.cat=v||"FOOD_AND_DRINK";b.querySelector("b").textContent=(GXCAT.filter(function(c){return c[0]===U.cat})[0])[1]},null,GXCAT.map(function(c){return esc(c[1])}))});
+      $("#gxuloc").addEventListener("click",function(){var b=this;gxPickLocs(U.ids,function(ids){U.ids=ids;b.querySelector("b").textContent=gxLocsLbl(ids,all)})});
+      $("#gxugo").addEventListener("click",function(){var btn=this;if(!U.photo){toast("Виберіть фото");return}busy(btn,true);
+        api("g_photo",{photo:{data:U.photo.data,mime:U.photo.mime},category:U.cat,location_ids:U.ids}).then(function(x){busy(btn,false);btn.hidden=true;gxDrop("media");gxDrop("ov:");
+          $("#gxures").innerHTML='<div class="gx-note" style="background:var(--good-soft)"><b style="color:var(--good)">Завантажено на '+x.done+' '+plural(x.done,"точку","точки","точок")+'.</b> Google показує нове фото протягом кількох годин.'+(x.errors.length?'<br>Не вийшло: '+x.errors.map(function(e){return esc(shortLoc(e.name))+" ("+esc(e.error)+")"}).join("; "):"")+'</div>';
+          render()}).catch(function(e){busy(btn,false);toast(e.message)})});
+    }});
+  });
+}
+
+// ---- ГРАФІК І ОПИС ----
+function gxProf(){
+  var key="prof",list=gxGet(key,"g_profiles"),ov=gxGet("ov:"+S.mk,"g_overview",{month:S.mk});
+  var h=gxHead("Google · Графік і опис","Святкові дні, опис і сайт одразу на всіх точках",'<button class="btn2" data-gx-refresh="profile">Оновити дані</button><button class="btn2" data-gx-desc>'+I("pen")+'Опис</button><button class="btnk btna" data-gx-hours>'+I("cal")+'Святковий графік</button>',true);
+  if(!list||!ov)return h+gxWait(list?"ov:"+S.mk:key);
+  var by={};list.forEach(function(p){by[p.location_id]=p});
+  var td=gxToday(),ph=PHONE.matches;
+  var nye=ov.locs.filter(function(l){var p=by[l.id];return !(p&&gxSpecial(p).some(function(s){return s.indexOf("31.12")===0}))}).length;
+  if(ME.today.slice(5)>="12-01"&&nye)h+='<div class="gx-note"><b>Новий рік:</b> на '+nye+' '+plural(nye,"точці","точках","точках")+' ще не вказано графік на 31.12. Google покаже звичайні години, і гості можуть прийти до зачинених дверей. <button class="lk" data-gx-hours>Вказати зараз →</button></div>';
+  h+='<div class="card"><div class="gx-scroll"><table class="gx-tbl'+(ph?" ph-cards":"")+'"><thead><tr><th>Точка</th><th>Сьогодні</th><th>Святкові дні</th><th>Опис</th><th>Сайт</th></tr></thead><tbody>'+
+    ov.locs.map(function(l){var p=by[l.id];
+      if(!p)return '<tr><td class="first"><div class="nm">'+esc(shortLoc(l.name))+'</div></td><td colspan="4" class="muted">ще не перевірено</td></tr>';
+      var per=(p.regular_hours&&p.regular_hours.periods||[]).filter(function(q){return q.openDay===GXWD[td]});
+      var sp=gxSpecial(p);
+      return '<tr><td class="first"><div class="nm">'+esc(shortLoc(l.name))+'</div><div class="s2">'+esc(gxCity(l))+'</div></td>'+
+        '<td data-l="Сьогодні">'+(p.last_error&&!p.regular_hours?'<span class="gx-no">помилка</span>':per.length?per.map(function(q){return gxT(q.openTime)+"–"+gxT(q.closeTime)}).join(", "):"зачинено")+'</td>'+
+        '<td data-l="Святкові дні">'+(sp.length?esc(sp.slice(0,3).join("; ")):'<span class="muted">не вказано</span>')+'</td>'+
+        '<td data-l="Опис">'+(p.description?'<span title="'+esc(p.description)+'">'+esc(p.description.slice(0,50))+(p.description.length>50?"…":"")+'</span>':'<span class="gx-no">немає</span>')+'</td>'+
+        '<td data-l="Сайт" class="hide-ph">'+(p.website?esc(p.website.replace(/^https?:\/\//,"").slice(0,30)):'<span class="muted">—</span>')+'</td></tr>'}).join("")+'</tbody></table></div></div>';
+  return h;
+}
+function gxHours(){
+  gxEnsureLocs(function(all){
+    var H={ids:all.map(function(l){return l.id}),closed:false};
+    var y=+ME.today.slice(0,4),nye=(ME.today.slice(5)>"12-31"?y+1:y)+"-12-31",ny=(ME.today.slice(5)>="12-01"?y+1:y)+"-01-01";
+    var body='<div><div class="lbl">Дата</div><div class="gx-pts" style="margin-bottom:8px"><button data-d="'+nye+'">31 грудня</button><button data-d="'+ny+'">1 січня</button></div><input class="gx-in" type="date" id="gxhd" value="'+nye+'"></div>'+
+      '<div><div class="lbl">Цього дня</div><div class="seg" id="gxhc"><button data-c="0" class="on">Працюємо</button><button data-c="1">Зачинено</button></div></div>'+
+      '<div class="gx-two" id="gxht"><div><div class="lbl">Відкриваємось</div><input class="gx-in" type="time" id="gxho" value="10:00"></div><div><div class="lbl">Зачиняємось</div><input class="gx-in" type="time" id="gxhx" value="18:00"></div></div>'+
+      '<div><div class="lbl">Точки</div><button class="btn2 flt" id="gxhl" style="width:100%;justify-content:space-between"><b>'+esc(gxLocsLbl(H.ids,all))+'</b>'+I("down")+'</button></div>'+
+      '<div class="muted" style="font-size:12.5px">Святкові години діють лише цього дня. Звичайний графік не зміниться.</div><div id="gxhr"></div>';
+    openPanel({kind:"drawer",id:"Google · графік",title:"Святковий графік",body:body,foot:'<span class="sp"></span><button class="btn2" data-close2>Скасувати</button><button class="btnk btna" id="gxhgo">Застосувати</button>',mount:function(el){
+      var $=function(s){return el.querySelector(s)};
+      $("[data-close2]").addEventListener("click",closePanel);
+      el.querySelector(".gx-pts").addEventListener("click",function(e){var b=e.target.closest("[data-d]");if(b)$("#gxhd").value=b.dataset.d});
+      $("#gxhc").addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;H.closed=b.dataset.c==="1";[].forEach.call(this.children,function(x){x.classList.toggle("on",x===b)});$("#gxht").hidden=H.closed});
+      $("#gxhl").addEventListener("click",function(){var b=this;gxPickLocs(H.ids,function(ids){H.ids=ids;b.querySelector("b").textContent=gxLocsLbl(ids,all)})});
+      $("#gxhgo").addEventListener("click",function(){var btn=this;busy(btn,true);
+        api("g_hours",{location_ids:H.ids,date:$("#gxhd").value,closed:H.closed,open:$("#gxho").value,close:$("#gxhx").value}).then(function(res){busy(btn,false);gxDrop("prof");render();gxResult($("#gxhr"),res,"Графік оновлено")}).catch(function(e){busy(btn,false);toast(e.message)})});
+    }});
+  });
+}
+function gxResult(box,res,okTxt){
+  var ok=res.filter(function(r){return r.ok}),bad=res.filter(function(r){return !r.ok});
+  box.innerHTML='<div class="gx-note" style="background:'+(bad.length?"var(--warn-soft)":"var(--good-soft)")+'"><b style="color:'+(bad.length?"var(--warn)":"var(--good)")+'">'+okTxt+' на '+ok.length+' з '+res.length+' точок.</b>'+(bad.length?'<br>Не вийшло: '+bad.map(function(r){return esc(shortLoc(r.name))+" ("+esc(r.error||"")+")"}).join("; "):" Google покаже зміни протягом кількох хвилин.")+'</div>';
+}
+function gxDesc(field){
+  gxEnsureLocs(function(all){
+    var D2={ids:all.map(function(l){return l.id})},prof=(GX.cache.prof&&GX.cache.prof.data)||[];
+    var first=prof.filter(function(p){return p.description})[0];
+    var body='<div><div class="lbl">Опис профілю <span class="opt-n" id="gxdn"></span></div><textarea id="gxdt" rows="8" maxlength="750" placeholder="Кебабця: кебаб, шаурма і бургери на вугіллі…">'+esc(first?first.description:"")+'</textarea><div class="muted" style="font-size:12.5px;margin-top:6px">Без посилань і телефонів: Google їх не пропускає в описі.</div></div>'+
+      '<div><div class="lbl">Точки</div><button class="btn2 flt" id="gxdl" style="width:100%;justify-content:space-between"><b>'+esc(gxLocsLbl(D2.ids,all))+'</b>'+I("down")+'</button></div><div id="gxdr"></div>';
+    openPanel({kind:"drawer",id:"Google · опис",title:"Опис для точок",body:body,foot:'<span class="sp"></span><button class="btn2" data-close2>Скасувати</button><button class="btnk btna" id="gxdgo">Застосувати</button>',mount:function(el){
+      var $=function(s){return el.querySelector(s)};
+      $("[data-close2]").addEventListener("click",closePanel);
+      var cnt=function(){$("#gxdn").textContent=$("#gxdt").value.length+" / 750"};cnt();$("#gxdt").addEventListener("input",cnt);
+      $("#gxdl").addEventListener("click",function(){var b=this;gxPickLocs(D2.ids,function(ids){D2.ids=ids;b.querySelector("b").textContent=gxLocsLbl(ids,all)})});
+      $("#gxdgo").addEventListener("click",function(){var btn=this;busy(btn,true);
+        api("g_profile_set",{location_ids:D2.ids,field:"description",value:$("#gxdt").value}).then(function(res){busy(btn,false);gxDrop("prof");render();gxResult($("#gxdr"),res,"Опис оновлено")}).catch(function(e){busy(btn,false);toast(e.message)})});
+    }});
+  });
+}
+
+// ---- AI-АНАЛІЗ ----
+function gxAi(){
+  var key="ai:"+S.mk,o=gxGet(key,"g_ai",{month:S.mk});
+  var h=gxHead("Google · AI-аналіз","Про що пишуть гості: головні скарги, за що хвалять і що зробити",'<button class="btnk btna" data-gx-ai>'+I("spark")+(o?"Оновити аналіз":"Зробити аналіз")+'</button>');
+  if(o===undefined)return h+gxWait(key);
+  if(!o)return h+'<div class="card"><div class="empty">Аналізу за '+NOM[+S.mk.slice(5,7)-1]+' ще немає. Натисніть «Зробити аналіз»: AI прочитає всі відгуки Google за місяць (займає до хвилини).</div></div>';
+  var d=o.data||{},bad=d.bad||[],good=d.good||[],mx=Math.max.apply(null,bad.concat(good).map(function(t){return +t.count||0}).concat([1]));
+  function theme(t,col){return '<div class="gx-theme"><span class="nm">'+esc(t.theme)+'</span><span class="bar"><i style="width:'+((+t.count||0)/mx*100)+'%;background:'+col+'"></i></span><span class="c">'+(+t.count||0)+' '+plural(+t.count||0,"відгук","відгуки","відгуків")+'</span>'+
+    ((t.locations||[]).length||t.quote?'<span class="q">'+(t.quote?'«'+esc(t.quote)+'»':"")+((t.locations||[]).length?' <span class="muted">· '+esc(t.locations.slice(0,4).map(shortLoc).join(", "))+'</span>':"")+'</span>':"")+'</div>'}
+  h+='<div class="gx-box"><b>Головне.</b> '+esc(d.summary||"")+'<div class="muted" style="font-size:12px;margin-top:6px">Проаналізовано '+o.reviews+' відгуків · '+esc(o.created_by||"")+' · '+dLong(o.created_at)+'</div></div>';
+  h+='<div class="gx-grid"><div class="card gx-themes"><div class="ch-h"><h2>На що скаржаться</h2></div>'+(bad.length?bad.map(function(t){return theme(t,"var(--bad)")}).join(""):'<div class="empty">Скарг майже немає</div>')+'</div>'+
+    '<div class="gx-col2"><div class="card gx-themes"><div class="ch-h"><h2>За що хвалять</h2></div>'+good.map(function(t){return theme(t,"var(--good)")}).join("")+'</div>'+
+    '<div class="card"><div class="ch-h"><h2>Що зробити</h2></div>'+(d.todo||[]).map(function(t,i){return '<div class="gx-todo"><span class="k">'+(i+1)+'</span><span>'+esc(t)+'</span></div>'}).join("")+'</div></div></div>';
+  return h;
+}
+
+// ---- НАЛАШТУВАННЯ ----
+function gxSet(){
+  var key="set",o=gxGet(key,"g_settings");
+  var h=gxHead("Google · Налаштування","Правила відповідей, оновлення даних і доступи",null,true);
+  if(!o)return h+gxWait(key);
+  var s=o.settings||{},jobs={};o.jobs.forEach(function(j){jobs[j.job]=j});
+  var rv=o.reviews||{};jobs.reviews={job:"reviews",last_ok:rv.last_error?null:rv.last_sync,last_run:rv.last_sync,last_error:rv.last_error,fails:rv.last_error?1:0};
+  h+='<div class="gx-grid"><div class="card"><div class="ch-h"><h2>Автовідповіді і стиль</h2></div>'+
+    '<div class="gx-row"><span class="b"><b>5 ★ без тексту</b><div class="m">Відповідаємо одразу шаблоном, картка в бот не приходить</div></span><button class="gx-sw'+(s.auto5?" on":"")+'" id="gxa5" aria-label="5 зірок без тексту"></button></div>'+
+    '<div class="gx-row"><span class="b"><b>4 ★ без тексту</b><div class="m">Так само, якщо увімкнути</div></span><button class="gx-sw'+(s.auto4?" on":"")+'" id="gxa4" aria-label="4 зірки без тексту"></button></div>'+
+    '<div class="gx-row"><span class="b"><b>4–5 ★ з текстом</b><div class="m">AI пропонує 3 варіанти, людина вибирає і надсилає</div></span></div>'+
+    '<div class="gx-row"><span class="b"><b>1–3 ★</b><div class="m">Як і раніше: картка Ані й Олені в бот, скарга адміну точки, нагадування о 10, 14, 18</div></span></div>'+
+    '<div style="padding:4px 16px 16px"><div class="lbl">Шаблони автовідповідей (кожен з нового рядка, чергуються)</div><textarea id="gxtpl" rows="5">'+esc((s.templates||[]).join("\n"))+'</textarea>'+
+    '<div class="lbl">Стиль для AI-відповідей</div><textarea id="gxsty" rows="4">'+esc(s.style||"")+'</textarea>'+
+    '<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span class="muted" style="font-size:12.5px;flex:1">'+(s.updated_by?"Змінено: "+esc(s.updated_by)+", "+dLong(s.updated_at):"")+'</span><button class="btnk" id="gxsave">Зберегти</button></div></div></div>'+
+    '<div class="gx-col2"><div class="card"><div class="ch-h"><h2>Оновлення даних з Google</h2></div>'+
+    Object.keys(GXJOB).map(function(k){var j=jobs[k],st=!j||!j.last_run?["plan","ще не було"]:j.fails?["late","помилка"]:["done","працює"];
+      return '<div class="gx-row"><span class="b"><b>'+GXJOB[k][0]+'</b><div class="m">'+GXJOB[k][1]+(j&&j.last_ok?' · востаннє '+dLong(j.last_ok):"")+(j&&j.fails&&j.last_error?'<br><span style="color:var(--bad)">'+esc(String(j.last_error).slice(0,160))+'</span>':"")+'</div></span><span class="pill '+st[0]+'">'+st[1]+'</span></div>'}).join("")+
+    '<div class="tfoot"><span>Якщо оновлення двічі поспіль не вдалось, бот напише власнику</span></div></div>'+
+    '<div class="card"><div class="ch-h"><h2>Хто що бачить</h2></div>'+
+    o.people.map(function(p){return '<div class="gx-row"><span class="ava">'+esc(initials(p.name))+'</span><span class="b"><b>'+esc(p.name)+'</b><div class="m">'+(p.role==="admin"?"Увесь розділ Google: статистика, публікації, фото, графік, налаштування":"Відгуки Google: відповідати і записувати результат")+'</div></span></div>'}).join("")+
+    '<div class="tfoot"><span>Доступи змінюються в «Налаштування → Люди»</span></div></div></div></div>';
+  return h;
+}
+function gxSaveSettings(btn){
+  var el=document.querySelector(".main");if(!el)return;busy(btn,true);
+  api("g_settings_save",{auto5:el.querySelector("#gxa5").classList.contains("on"),auto4:el.querySelector("#gxa4").classList.contains("on"),templates:el.querySelector("#gxtpl").value.split("\n"),style:el.querySelector("#gxsty").value})
+    .then(function(x){GX.cache.set.data.settings=x;render();toast("Збережено")}).catch(function(e){busy(btn,false);toast(e.message)});
+}
+
+// ---- clicks inside the section ----
+app.addEventListener("click",function(e){
+  if(S.tab!=="google")return;
+  var t=e.target,b;
+  if((b=t.closest("[data-gx]"))){var v=b.dataset.gx.split(":");GX.v=v[0];if(v[1])GX.sort=v[1];window.scrollTo(0,0);render();return}
+  if((b=t.closest("[data-gxloc]"))){GX.loc=+b.dataset.gxloc;GX.v="loc";window.scrollTo(0,0);render();return}
+  if((b=t.closest("[data-gx-sort]"))){GX.sort=b.dataset.gxSort;render();return}
+  if((b=t.closest("[data-gx-star]"))){GX.rstar=b.dataset.gxStar;render();return}
+  if(t.closest("[data-gx-rloc]")){gxRevLocPick();return}
+  if((b=t.closest("[data-gx-revloc]"))){GX.rloc=+b.dataset.gxRevloc;GX.v="rev";GSEG="all";window.scrollTo(0,0);render();return}
+  if((b=t.closest("[data-gx-retry]"))){delete GX.cache[b.dataset.gxRetry];render();return}
+  if(t.closest("[data-gx-other]")){gxEnsureLocs(function(all){pickList("Точка",all.map(function(l){return l.id}),GX.loc,function(v){if(v){GX.loc=v;render()}},null,all.map(function(l){return '<b style="font-weight:600">'+esc(shortLoc(l.name))+'</b><small>'+esc(gxCity(l))+'</small>'}))});return}
+  if(t.closest("[data-gx-new]")){gxCompose();return}
+  if((b=t.closest("[data-gx-post]"))){gxPostOpen(+b.dataset.gxPost);return}
+  if(t.closest("[data-gx-upload]")){gxUpload();return}
+  if(t.closest("[data-gx-hours]")){gxHours();return}
+  if(t.closest("[data-gx-desc]")){gxDesc();return}
+  if((b=t.closest("[data-gx-refresh]"))){var w=b.dataset.gxRefresh;busy(b,true);api("g_refresh",{what:w}).then(function(){gxDrop(w==="media"?"media":"prof");gxDrop("ov:");render();toast("Оновлено")}).catch(function(e){busy(b,false);toast(e.message)});return}
+  if((b=t.closest("[data-gx-ai]"))){busy(b,true);toast("AI читає відгуки, це до хвилини…");api("g_ai",{month:S.mk,refresh:1}).then(function(x){GX.cache["ai:"+S.mk]={data:x};render()}).catch(function(er){busy(b,false);toast(er.message)});return}
+  if(t.closest("#gxa5")||t.closest("#gxa4")){(t.closest("#gxa5")||t.closest("#gxa4")).classList.toggle("on");return}
+  if((b=t.closest("#gxsave"))){gxSaveSettings(b);return}
+});
+app.addEventListener("input",function(e){
+  if(e.target.id!=="gxtext")return;GX.text=e.target.value;var pos=e.target.selectionStart;render();var n=document.getElementById("gxtext");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(x){}}
+});
+
 // ================= overlays =================
 var stack=[];
 // kind: "drawer" (complaint, right side) or "modal" (forms, pickers); both are bottom sheets on a phone
 function openPanel(o){
   var z=50+stack.length*2,sh=document.createElement("div"),el=document.createElement("div");
-  sh.className="shade";sh.style.zIndex=z;el.className=(o.kind||"modal")+(o.narrow?" narrow":"");el.style.zIndex=z+1;
+  sh.className="shade";sh.style.zIndex=z;el.className=(o.kind||"modal")+(o.narrow?" narrow":"")+(o.wide?" wide":"");el.style.zIndex=z+1;
   el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label",o.title);
   el.innerHTML='<div class="dr-h"><div class="tt">'+(o.id?'<div class="id">'+o.id+'</div>':"")+'<h3>'+esc(o.title)+'</h3></div>'+(o.tools||"")+'<button class="rnd" data-close aria-label="Закрити">'+I("x")+'</button></div><div class="dr-b">'+o.body+'</div>'+(o.foot?'<div class="dr-f">'+o.foot+'</div>':"");
   document.body.appendChild(sh);document.body.appendChild(el);stack.push([sh,el,o.onClose]);
@@ -1552,6 +2171,7 @@ function start(){
     // links from the bot: ?tab=queue opens the queue, ?item=123 opens that complaint
     var q=new URLSearchParams(location.search),tab=q.get("tab"),item=+q.get("item");
     if(tab&&tabsFor().some(function(t){return t[0]===tab}))S.tab=tab;
+    var gv=q.get("g");if(tab==="google"&&gv&&GXV.some(function(x){return x[0]===gv}))GX.v=gv;
     return loadMonth().then(function(){if(item&&items.some(function(r){return r.id===item}))openItem(item)})}).catch(showError);
 }
 start();
