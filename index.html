@@ -1170,7 +1170,9 @@ function gxHead(title,sub,right,noMonth,crumb){
 }
 function renderGoogle(){
   if(!gxOn())return renderGReviews();
-  return ({home:gxHome,locs:gxLocs,loc:gxLoc,rev:gxRev,pub:gxPub,foto:gxFoto,prof:gxProf,ai:gxAi,set:gxSet}[GX.v]||gxHome)();
+  // A page that fails to draw shows what broke instead of «Завантаження…» forever.
+  try{return ({home:gxHome,locs:gxLocs,loc:gxLoc,rev:gxRev,pub:gxPub,foto:gxFoto,prof:gxProf,ai:gxAi,set:gxSet}[GX.v]||gxHome)()}
+  catch(e){console.error(e);return gxHead("Google","",null,true)+'<div class="card"><div class="empty">Сторінка не відкрилась: '+esc(e.message)+'. Надішліть цей текст розробнику.</div></div>'}
 }
 
 // ---- charts ----
@@ -1273,6 +1275,7 @@ function gxLoc(){
   var id=GX.loc,key="loc:"+id+":"+S.mk,o=gxGet(key,"g_loc",{id:id,month:S.mk});
   var nm=gxLocName(id)||"Точка";
   if(!o)return gxHead(shortLoc(nm),"",null,false,["locs","Точки"])+gxWait(key);
+  if(!o.month)o.month=S.mk; // the point page answer has no month of its own
   var L=o.loc,ov=gxGet("ov:"+S.mk,"g_overview",{month:S.mk}),rank="";
   if(ov&&o.upto){var srt=ov.locs.slice().sort(function(a,b){return b.cur.views-a.cur.views}),i=srt.map(function(x){return x.id}).indexOf(L.id);if(i>=0)rank=(i+1)+" з "+srt.length+" за переглядами"}
   var link=L.place?'<a class="lk" target="_blank" href="https://www.google.com/maps/place/?q=place_id:'+esc(L.place)+'">Відкрити в Google'+I("right")+'</a>':"";
