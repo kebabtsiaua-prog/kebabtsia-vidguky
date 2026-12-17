@@ -122,11 +122,19 @@ export async function collectMetrics(token: string, deadline: number) {
     try {
       const core = await series(token, l, from, yesterday, METRICS.slice(0, CORE));
       const food = await series(token, l, from, yesterday, METRICS.slice(CORE)).catch(() => new Map());
-      const rows = [...core.entries()].map(([day, v]) => {
-        const row: Record<string, unknown> = { location_id: l.id, day };
+      const all = [...core.entries()].sort(([a], [b]) => a < b ? -1 : 1).map(([day, v]) => {
+        const row: Record<string, number | string> = { location_id: l.id, day };
         for (const [, col] of METRICS) row[col] = v[col] ?? food.get(day)?.[col] ?? 0;
         return row;
       });
+      // Google answers the newest days it has not counted yet with zeros: keep only up to the last day with numbers
+      // (those days are asked again tomorrow).
+      const busy = (r: Record<string, number | string>) => METRICS.some(([, c]) => Number(r[c]) > 0);
+      let lastIdx = all.length - 1;
+      while (lastIdx >= 0 && !busy(all[lastIdx])) lastIdx--;
+      const rows = all.slice(0, lastIdx + 1);
+      const keepTo = rows.length ? String(rows[rows.length - 1].day) : addDays(from, -1);
+      await db.from("google_metrics").delete().eq("location_id", l.id).gt("day", keepTo);
       for (let i = 0; i < rows.length; i += 500) {
         const { error } = await db.from("google_metrics").upsert(rows.slice(i, i + 500));
         if (error) throw new Error(error.message);
