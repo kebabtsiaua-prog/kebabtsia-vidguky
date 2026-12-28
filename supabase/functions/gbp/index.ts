@@ -9,6 +9,7 @@
 // check already saved is recognised by author and time, so nothing is counted or reported twice.
 import { db, kyivToday, sign, tg } from "../_shared/common.ts";
 import { googleComplaint } from "../_shared/googlerev.ts";
+import { alertTake } from "../_shared/glovo.ts";
 import { accessToken, google, type GRow, notifyReview, oauthClient as client, refreshCards, tokenCall } from "../_shared/greviews.ts";
 import { autoReply, daily, collectKeywords, probe, processPosts, weekly } from "../_shared/gcab.ts";
 
@@ -173,6 +174,8 @@ async function syncLocation(token: string, l: Loc, deadline: number) {
       if (cid) {
         complaints++;
         await db.from("google_reviews").update({ complaint_id: cid }).eq("id", r.name);
+        // 1–3★: the location's admins read it and mark «ознайомився»; they do not answer (owner 2026-12-28).
+        if (live) await alertTake(cid);
       }
       // 5★ (4★ if switched on) with no text: the auto-reply answers at once and no card is sent (rules in the Google cabinet).
       if (live && !row.reply && !(await autoReply(r.name))) await notifyReview(r.name);

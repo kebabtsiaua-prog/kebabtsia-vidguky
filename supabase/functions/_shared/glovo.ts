@@ -134,6 +134,7 @@ async function alertText(c: Comp, viewer: number, taker: string | null, head = "
   let from = "";
   if (c.source === "glovo") from = "🤖 бот знайшов у звіті Glovo";
   else if (c.source === "bolt") from = "🤖 бот знайшов у Bolt Merchant";
+  else if (c.source === "google") from = "🤖 бот знайшов у Google";
   else if (c.created_by) {
     const { data: a } = await db.from("users").select("name").eq("tg_id", c.created_by).maybeSingle();
     from = `додав(ла) ${esc(a?.name ?? "")}`;
@@ -143,18 +144,26 @@ async function alertText(c: Comp, viewer: number, taker: string | null, head = "
     "",
     `<b>Точка:</b> ${esc(loc?.name ?? "")}`,
     from ? `<b>Звідки:</b> ${from}` : "",
+    isGoogle(c) && c.rating ? `${"★".repeat(c.rating)}${"☆".repeat(5 - c.rating)} · ${c.rating} з 5` : "",
     `<blockquote>${esc(c.text)}</blockquote>`,
   ].filter((x, i) => x || i === 1);
+  // Google: admins only read and mark; Аня й Олена answer in Google (owner 2026-12-28).
+  if (isGoogle(c)) lines.push("<i>Відповідають у Google Аня й Олена, вам писати відповідь не треба. Ознайомтеся і натисніть кнопку.</i>");
   if (c.taken_at) {
-    lines.push(c.taken_by === viewer ? `✅ <b>Ви взяли в роботу о ${hm(c.taken_at)}</b>`
-      : `✅ <b>Взяв(ла) в роботу ${esc(taker ?? "")} о ${hm(c.taken_at)}</b>`);
+    const did = isGoogle(c) ? "ознайомилися" : "взяли в роботу";
+    lines.push(c.taken_by === viewer ? `✅ <b>Ви ${did} о ${hm(c.taken_at)}</b>`
+      : `✅ <b>${isGoogle(c) ? "Ознайомився(лась)" : "Взяв(ла) в роботу"} ${esc(taker ?? "")} о ${hm(c.taken_at)}</b>`);
   }
   return lines.join("\n");
 }
 
+// A low Google review sent to the location's admins (from 2026-12-28): the same «taken» mark, but it means «read it».
+const isGoogle = (c: Comp) => c.channel === "Google" && c.source === "google";
+export const GOOGLE_ALERTS_SINCE = "2026-12-28";
+
 function alertKb(c: Comp, canTake: boolean) {
   const rows = [];
-  if (!c.taken_at && canTake) rows.push([{ text: "👀 Переглянув, беру в роботу", callback_data: `tk:${c.id}` }]);
+  if (!c.taken_at && canTake) rows.push([{ text: isGoogle(c) ? "👀 Ознайомився(лась)" : "👀 Переглянув, беру в роботу", callback_data: `tk:${c.id}` }]);
   rows.push([{ text: "Відкрити скаргу", web_app: { url: itemUrl(c.id) } }]);
   return { inline_keyboard: rows };
 }
@@ -208,6 +217,7 @@ export async function take(id: number, by: { tg_id: number; name: string }): Pro
       text: await alertText(c, a.chat_id, t?.name ?? null), reply_markup: alertKb(c, false),
     }).catch(console.error);
   }
+  if (isGoogle(c)) return upd?.length ? "Відмічено: ознайомилися" : `Уже ознайомився(лась) ${t?.name ?? "інший адмін"}`;
   return upd?.length ? "Взято в роботу" : `Уже взяв(ла) ${t?.name ?? "інший адмін"}`;
 }
 
@@ -218,7 +228,8 @@ export async function take(id: number, by: { tg_id: number; name: string }): Pro
 export async function remindTake(today: string, slot: string): Promise<Record<string, unknown>> {
   const { error: dup } = await db.from("bot_announcements").insert({ key: `take-remind-${today}-${slot}`, info: {} });
   if (dup) return { ok: true, sent: 0, reason: "already sent this slot" };
-  const { data } = await db.from("complaints").select("id").or("channel.eq.Glovo,source.eq.bolt").is("taken_at", null).is("resolved_at", null)
+  // Google 1–3★ (owner 2026-12-28): reminded the same way until an admin marks «ознайомився».
+  const { data } = await db.from("complaints").select("id").or(`channel.eq.Glovo,source.eq.bolt,and(source.eq.google,created_at.gte.${GOOGLE_ALERTS_SINCE})`).is("taken_at", null).is("resolved_at", null)
     .gte("created_at", "2026-10-30").lt("created_at", new Date(Date.now() - 2 * 3600000).toISOString()).order("created_at");
   let sent = 0, complaints = 0;
   const noAdmins: number[] = [];
@@ -232,7 +243,7 @@ export async function remindTake(today: string, slot: string): Promise<Record<st
     const { data: old } = await db.from("complaint_alerts").select("chat_id,message_id").eq("complaint_id", id);
     for (const to of admins) {
       const r = await tg("sendMessage", {
-        chat_id: to, parse_mode: "HTML", text: await alertText(c, to, null, "⏰ <b>Нагадування: скаргу ще ніхто не взяв у роботу"),
+        chat_id: to, parse_mode: "HTML", text: await alertText(c, to, null, isGoogle(c) ? "⏰ <b>Нагадування: з відгуком ще ніхто не ознайомився" : "⏰ <b>Нагадування: скаргу ще ніхто не взяв у роботу"),
         reply_markup: alertKb(c, true),
       }).catch(console.error);
       if (!r?.ok) continue;

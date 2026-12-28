@@ -1684,7 +1684,7 @@ function openItem(idn){
   var ctx=S.ctx.indexOf(idn)>=0?S.ctx.slice():[idn],pos=ctx.indexOf(idn);
   var staff=canSolve(r),st={result:r.result,who:r.who||(staff?ME.user.name:"")};
   var p=parts(r.loc),a=addedBy(r),open=isOpen(r),ag=age(r);
-  var body='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+(open?(r.taken?'<span class="pill done">В роботі · '+esc(PEOPLE[r.takenBy]||"адмін")+'</span>':'<span class="pill '+(ag>LATE?"late":"open")+'">'+(ag?"Чекає "+ag+" "+plural(ag,"день","дні","днів"):"Нова, чекає рішення")+'</span>'):'<span class="pill done">Вирішено'+(r.who?" · "+esc(r.who):"")+'</span>')+
+  var body='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+(open?(r.taken?'<span class="pill done">'+(r.source==="google"?"Адмін ознайомився":"В роботі")+' · '+esc(PEOPLE[r.takenBy]||"адмін")+'</span>':'<span class="pill '+(ag>LATE?"late":"open")+'">'+(ag?"Чекає "+ag+" "+plural(ag,"день","дні","днів"):"Нова, чекає рішення")+'</span>'):'<span class="pill done">Вирішено'+(r.who?" · "+esc(r.who):"")+'</span>')+
     '<span class="byw'+(a.auto?" auto":"")+'" style="margin-left:auto"><span class="ava">'+(a.auto?I("spark"):esc(initials(a.name)))+'</span>Додав(ла): '+esc(a.name)+'</span></div>';
   body+='<div class="mini"><div><div class="l">Точка</div>'+(r.loc===NOLOC?'<b class="noloc">'+NOLOC+'</b><div class="s">гість не вказав, де це було</div>'+(canSetLoc(r)?'<button data-setloc>Вказати точку →</button>':""):'<b>'+esc(p.short)+'</b><div class="s">'+esc(locSub(r.loc))+'</div>'+(oneLoc()?"":'<button data-openloc="'+esc(r.loc)+'">Сторінка точки →</button>'))+'</div>'+
     '<div><div class="l">Канал</div><b>'+cb(r.ch,1)+esc(r.ch)+'</b><div class="s">'+(r.rating?stars(r.rating)+' оцінка '+r.rating+' з 5':"відгук "+r.day+" "+GEN[mNum(r.date)])+'</div></div></div>';
@@ -1701,7 +1701,7 @@ function openItem(idn){
   // history from what the server knows: when it came in and who added it, when it was resolved and by whom
   var tl=[];
   if(!open)tl.push(['Вирішено: '+esc(r.result)+(r.who?' · '+esc(r.who):""),dLong(r.resolved)]);
-  if(r.taken)tl.push(['Взяв(ла) в роботу: '+esc(PEOPLE[r.takenBy]||"адмін точки"),dLong(r.taken)]);
+  if(r.taken)tl.push([(r.source==="google"?'Ознайомився(лась): ':'Взяв(ла) в роботу: ')+esc(PEOPLE[r.takenBy]||"адмін точки"),dLong(r.taken)]);
   tl.push([r.source==="sheet"?'Перенесено з таблиці звітності':a.auto?'Надійшла '+esc(a.how)+': '+esc(a.name):'Додав(ла) '+esc(a.name)+(a.how?' '+esc(a.how):""),dLong(r.created)]);
   if(r.created&&kyivDay(r.created)!==r.date)tl.push(['Гість залишив відгук',r.day+" "+GEN[mNum(r.date)]]);
   body+='<div><div class="lbl">Історія</div><div class="tl">'+tl.map(function(x){return '<div>'+x[0]+(x[1]?'<small>'+x[1]+'</small>':"")+'</div>'}).join("")+'</div></div>';
