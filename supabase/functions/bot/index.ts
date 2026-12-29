@@ -772,12 +772,31 @@ async function extensionUser(req: Request) {
   return u?.active && u.role === "admin" && key === await glovoKey(tgId) ? u : null;
 }
 
+// 20–28.12 the Glovo portal logged the owner's Chrome out and the extension found only the login page for a week;
+// it showed a «!» on its icon, which nobody saw. Now the owner hears it in the bot the same evening, once a day.
+async function tellGlovoAutoFailed(to: number, diag: Record<string, unknown>) {
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Kyiv" }).format(new Date());
+  const { error: dup } = await db.from("bot_announcements").insert({ key: `glovo-auto-fail-${day}`, info: { page: diag.page ?? null, error: diag.error ?? null } });
+  if (dup) return;
+  const login = /login|auth|sign/i.test(String(diag.page ?? "") + String(diag.title ?? ""));
+  const text = login
+    ? "🔑 <b>Glovo вийшов з акаунта в Chrome</b>\n\nРозширення відкрило звіти Glovo, а там сторінка входу, тому звіт не забрано.\n\n1. Натисніть кнопку нижче й увійдіть у портал Glovo (поставте «Запам'ятати мене»).\n2. Натисніть значок розширення «Кебабця: звіт Glovo» → «Забрати звіт зараз». Воно забере й пропущені дні."
+    : "⚠️ <b>Розширення не змогло забрати звіт Glovo</b>\n\nСторінка звітів Glovo не відкрилася (немає інтернету або Mac щойно прокинувся).\n\n1. Натисніть кнопку нижче й перевірте, що ви бачите список звітів, а не сторінку входу.\n2. Натисніть значок розширення «Кебабця: звіт Glovo» → «Забрати звіт зараз».";
+  await tg("sendMessage", {
+    chat_id: to, parse_mode: "HTML", text,
+    reply_markup: { inline_keyboard: [[{ text: "Відкрити звіти Glovo", url: "https://portal.glovoapp.com/report-builder" }]] },
+  }).catch(console.error);
+}
+
 async function glovoUpload(req: Request): Promise<Response> {
   const u = await extensionUser(req);
   if (!u) return Response.json({ ok: false, error: "key" }, { status: 403 });
   const { csv, diag } = await req.json().catch(() => ({}));
   console.log("glovo extension", JSON.stringify(diag ?? null).slice(0, 16000));
-  if (csv === undefined) return Response.json({ ok: true, logged: true });
+  if (csv === undefined) {
+    if (diag?.via === "auto" && !diag.found) await tellGlovoAutoFailed(u.tg_id, diag);
+    return Response.json({ ok: true, logged: true });
+  }
   if (typeof csv !== "string" || !isGlovoReport(csv)) return Response.json({ ok: false, error: "not a report" }, { status: 400 });
   const r = await importGlovo(csv);
   await tg("sendMessage", { chat_id: u.tg_id, parse_mode: "HTML", ...glovoSummary(r, "🧩 Розширення Chrome забрало звіт саме.") });
