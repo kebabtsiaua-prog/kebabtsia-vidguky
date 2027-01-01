@@ -77,6 +77,8 @@ jobs:
           echo "::notice title=Solve all tetiana::$out"
           out=$(curl -sS --retry 3 --retry-all-errors "https://$PROJECT_REF.supabase.co/functions/v1/bot?announce=full-access-katya")
           echo "::notice title=Full access katya::$out"
+          out=$(curl -sS --retry 3 --retry-all-errors "https://$PROJECT_REF.supabase.co/functions/v1/bot?announce=pdf-period-katya")
+          echo "::notice title=PDF period katya::$out"
           out=$(curl -sS "https://$PROJECT_REF.supabase.co/functions/v1/bot?report=1")
           echo "::notice title=Morning report::$out"
           out=$(curl -sS "https://$PROJECT_REF.supabase.co/functions/v1/bot?sheet=1")
