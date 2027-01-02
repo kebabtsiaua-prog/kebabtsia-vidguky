@@ -608,7 +608,7 @@ const SOLVE_HOWTO = [
 ].join("\n");
 // GET ?announce=KEY, called by the deploy workflow: a one-off message to one person, found by first name.
 // Each key goes out once (bot_announcements); the reply carries counts only, because the deploy log is public.
-const ANNOUNCE: Record<string, { who: RegExp; roles?: string[]; set?: string; text?: string; invite?: boolean }> = {
+const ANNOUNCE: Record<string, { who: RegExp; roles?: string[]; set?: string; text?: string; invite?: boolean; photos?: string[] }> = {
   // Аня and Олена, the comms managers (owner 2026-10-24 18:27): their survey, then the tour. They were added as
   // administrators, so the comms question set is pinned with survey_set and their rights stay as they are.
   "survey-start-anya": { who: /^(аня|анна|ганна|анюта|anya|anna|ania|hanna)(?![а-яіїєґa-z])/i, roles: ["comms", "admin"], set: "comm", invite: true },
@@ -678,6 +678,36 @@ const ANNOUNCE: Record<string, { who: RegExp; roles?: string[]; set?: string; te
       "",
       "<b>Як подивитися одну точку</b>",
       "Вкладка «Точки» → потрібна точка. Там усі її відгуки й скарги за вибраний місяць, з кожного джерела.",
+    ].join("\n"),
+  },
+  // The PDF now takes any month, any run of months and any locations (owner 2027-01-01/02: «за будь-який період … за
+  // будь-яку локацію»; Katya only managed January: «треба як в школі написати чітко із інструкцією» with pictures).
+  // Pictures are img/instr/krok-N.png on main, sent as one album before the text.
+  "pdf-period-katya": {
+    who: /^(katya|katia|kate|катя|катерина|катруся)(?![а-яіїєґa-z])/i, roles: ["admin"],
+    photos: [1, 2, 3, 4, 5, 6, 7].map((n) => `https://raw.githubusercontent.com/kebabtsiaua-prog/kebabtsia-vidguky/main/img/instr/krok-${n}.png`),
+    text: [
+      "📄 <b>Як завантажити PDF-звіт за будь-який місяць</b>",
+      "",
+      "Катю, ми оновили кнопку звіту: тепер місяць вибирається прямо у вікні звіту. Картинки вище показують кожен крок, рожевий кружечок з цифрою = куди натиснути.",
+      "",
+      "<b>На телефоні</b>",
+      "1. Відкрийте апку «Відгуки» кнопкою внизу цього чату.",
+      "2. Унизу екрана натисніть «Ще» (три крапки).",
+      "3. Натисніть «Завантажити звіт PDF».",
+      "4. У вікні «Звіт PDF» натисніть на поле з місяцем (там уже стоїть грудень 2026).",
+      "5. Виберіть зі списку потрібний місяць.",
+      "6. Натисніть чорну кнопку «Зробити PDF».",
+      "7. Зачекайте до хвилини. Файл прийде сюди, в чат з ботом.",
+      "",
+      "<b>На ноутбуці</b>",
+      "На сторінці «Огляд» угорі праворуч натисніть «Завантажити звіт PDF», далі кроки 4–7.",
+      "",
+      "<b>Якщо треба кілька місяців або окремі точки</b>",
+      "• Кілька місяців: виберіть «Кілька місяців поспіль» і вкажіть, з якого по який (до 12).",
+      "• Окремі точки: виберіть «Вибрати точки» і позначте потрібні. Для всієї мережі лишайте «Усі точки разом».",
+      "",
+      "Кожен місяць можна завантажити окремо, повторивши кроки 2–7. Якщо кнопки не бачите, закрийте апку й відкрийте знову.",
     ].join("\n"),
   },
   // Answers to the feedback button (owner 2026-12-01: «коли зробиш правки, напиши їм»), after PR #53.
@@ -761,7 +791,14 @@ async function announce(key: string): Promise<Record<string, unknown>> {
       chat_id: to[0].tg_id, parse_mode: "HTML", text: inviteText((await getUser(to[0].tg_id)) as SurveyUser),
       reply_markup: { inline_keyboard: [[startBtn((await getUser(to[0].tg_id)) as SurveyUser)]] },
     })
-    : await tg("sendMessage", { chat_id: to[0].tg_id, parse_mode: "HTML", text: a.text });
+    : await (async () => {
+      if (a.photos?.length) {
+        // The pictures first, as one album; the steps follow as text, so they stay readable and copyable.
+        const p = await tg("sendMediaGroup", { chat_id: to[0].tg_id, media: a.photos.slice(0, 10).map((url) => ({ type: "photo", media: url })) }).catch(() => null);
+        if (!p?.ok) return p;
+      }
+      return await tg("sendMessage", { chat_id: to[0].tg_id, parse_mode: "HTML", text: a.text });
+    })();
   if (!r?.ok) return { ok: false, key, sent: 0, reason: r?.description ?? "telegram error" };
   await db.from("bot_announcements").insert({ key, info: { message_id: r.result?.message_id } });
   if (a.set === "tour") await tellOwner(`👋 ${esc(to[0].name)} отримав привітання й кнопку екскурсії.`, to[0].tg_id);

@@ -154,8 +154,24 @@ async function exportMonth(u: User, month: string) {
 // Monthly PDF report (owner 2026-12-01: «PDF замість Excel, із усім детально, без втрати»). The app builds the PDF
 // from this data with report-pdf.js (in the browser: the server has a 2 s CPU limit), then sends it back to be posted.
 // Every review of the month from every source; a location admin gets only their own locations.
-async function reportData(u: User, month: string) {
-  const [from, to] = monthRange(month);
+// Any run of whole months (owner 2027-01-01: «за будь-який період … за будь-яку локацію»): p.from..p.to, up to 12 months,
+// compared with the same number of months just before; p.locs narrows it to chosen locations (within the user's own).
+const REPORT_MAX_MONTHS = 12;
+function reportRange(p: Record<string, unknown>) {
+  const fromM = String(p.from ?? p.month ?? ""), toM = String(p.to ?? p.month ?? "");
+  monthRange(fromM); monthRange(toM);
+  must(fromM <= toM, "Початок періоду пізніше за кінець");
+  must(toM <= kyivToday().slice(0, 7), "Цей місяць ще не настав");
+  const [fy, fm] = fromM.split("-").map(Number), [ty, tm] = toM.split("-").map(Number);
+  const n = (ty - fy) * 12 + (tm - fm) + 1;
+  must(n <= REPORT_MAX_MONTHS, `Не більше ${REPORT_MAX_MONTHS} місяців за раз`);
+  const locs = Array.isArray(p.locs) ? [...new Set(p.locs.map(Number).filter((x) => Number.isInteger(x) && x > 0))] : [];
+  return { fromM, toM, n, locs };
+}
+async function reportData(u: User, p: Record<string, unknown>) {
+  const R = reportRange(p);
+  const month = R.toM;
+  const from = monthRange(R.fromM)[0], to = monthRange(R.toM)[1];
   // Month borders at Kyiv midnight (UTC+2 in winter, +3 in summer).
   const kyivMidnight = (day: string) => {
     const guess = new Date(`${day}T00:00:00Z`);
@@ -163,7 +179,12 @@ async function reportData(u: User, month: string) {
     return new Date(guess.getTime() - h * 3600_000).toISOString();
   };
   const fromTs = kyivMidnight(from), toTs = kyivMidnight(to);
-  const own = ownLocations(u);
+  const mine = ownLocations(u);
+  const own = R.locs.length ? (mine ? R.locs.filter((id) => mine.includes(id)) : R.locs) : mine;
+  must(!R.locs.length || (own && own.length), "Немає доступу до цих точок");
+  // The chosen locations, or the user's own; complaints without a location only in the whole-network report.
+  // deno-lint-ignore no-explicit-any
+  const scope = (q: any, _u: User) => own ? q.in("location_id", own.length ? own : [-1]) : q;
   // deno-lint-ignore no-explicit-any
   async function all(make: () => any, order: string): Promise<any[]> {
     const out = [];
@@ -186,7 +207,7 @@ async function reportData(u: User, month: string) {
   const glovo = await all(() => scope(db.from("glovo_reviews").select("order_id,location_id,rated_on,text,complaint_id"), u).gte("rated_on", from).lt("rated_on", to), "order_id");
   const bolt = await all(() => scope(db.from("bolt_reviews").select("id,location_id,rated_at,rating,text,tags,complaint_id"), u).gte("rated_at", fromTs).lt("rated_at", toTs), "rated_at");
   // Previous month and monthly figures, for «було → стало» in the report.
-  const [pFrom, pTo] = monthRange(shiftMonth(month, -1));
+  const pFromM = shiftMonth(R.fromM, -R.n), pFrom = monthRange(pFromM)[0], pTo = from;
   const prevC = await all(() => scope(db.from("complaints").select("id,location_id,channel,text,topics"), u).gte("happened_on", pFrom).lt("happened_on", pTo), "id");
   const prevRated = await all(() => scope(db.from("app_ratings").select("id,location_id,rating,comment"), u).gte("rated_on", pFrom).lt("rated_on", pTo), "id");
   const prevApp: Record<string, { l: number; n: number; s: number; t: number }> = {};
@@ -194,13 +215,28 @@ async function reportData(u: User, month: string) {
     const x = prevApp[r.location_id] ??= { l: r.location_id, n: 0, s: 0, t: 0 };
     x.n++; x.s += r.rating; if (String(r.comment ?? "").trim()) x.t++;
   }
-  const { data: gm } = await scope(db.from("google_monthly").select("location_id,month,total,new_reviews,start_rating,end_rating"), u).in("month", [pFrom, from]);
-  const { data: ck } = await scope(db.from("checks_monthly").select("location_id,month,checks"), u).in("month", [pFrom, from]);
+  const { data: gmAll } = await scope(db.from("google_monthly").select("location_id,month,total,new_reviews,start_rating,end_rating"), u).gte("month", from).lt("month", to).order("month");
+  const { data: ckAll } = await scope(db.from("checks_monthly").select("location_id,month,checks"), u).gte("month", pFrom).lt("month", to);
+  // Google per location over the period: rating at the start of the first month → end of the last, new reviews summed.
+  const gmBy = new Map<number, { location_id: number; month: string; total: number; new_reviews: number; start_rating: number | null; end_rating: number | null }>();
+  for (const x of gmAll ?? []) {
+    const y = gmBy.get(x.location_id);
+    if (!y) gmBy.set(x.location_id, { ...x, month: "cur" });
+    else { y.total = x.total; y.new_reviews = (y.new_reviews ?? 0) + (x.new_reviews ?? 0); y.end_rating = x.end_rating; if (y.start_rating == null) y.start_rating = x.start_rating; }
+  }
+  const gm = [...gmBy.values()];
+  // Checks summed per location for the period and for the period before it.
+  const ckBy = new Map<string, { location_id: number; month: string; checks: number }>();
+  for (const x of ckAll ?? []) {
+    const m = x.month >= from ? "cur" : "prev", k = `${x.location_id}|${m}`;
+    const y = ckBy.get(k); if (y) y.checks += x.checks ?? 0; else ckBy.set(k, { location_id: x.location_id, month: m, checks: x.checks ?? 0 });
+  }
+  const ck = [...ckBy.values()];
   const topicsOf = (c: { text: string; topics: string[] | null }) => (c.topics?.length ? c.topics : keywordTopics(c.text ?? ""));
   const glovoN: Record<string, number> = {};
   for (const r of glovo) glovoN[r.location_id ?? 0] = (glovoN[r.location_id ?? 0] ?? 0) + 1;
   return {
-    month, made: new Date().toISOString(), locs,
+    month, from: R.fromM, to: R.toM, months: R.n, only: R.locs.length > 0, made: new Date().toISOString(), locs,
     c: comps.sort((a, b) => a.happened_on.localeCompare(b.happened_on) || a.id - b.id).map((c) => ({
       id: c.id, l: c.location_id, ch: c.channel, d: c.happened_on, t: c.text, tp: topicsOf(c), s: c.solution, r: c.result, w: c.who, st: c.rating, x: c.external_id,
       tk: c.taken_by ? nm.get(c.taken_by) ?? null : null, by: c.created_by ? nm.get(c.created_by) ?? null : null, ca: c.created_at, ra: c.resolved_at,
@@ -218,7 +254,8 @@ async function reportData(u: User, month: string) {
 }
 
 async function reportSend(u: User, month: string, pdf: string, caption: string) {
-  monthRange(month);
+  // File name part: «2026-12», «2026-10_2026-12», optionally with a short location slug.
+  must(/^\d{4}-\d{2}(_\d{4}-\d{2})?(-[a-z0-9-]{1,40})?$/.test(month), "Невірний період");
   must(typeof pdf === "string" && pdf.length > 100 && pdf.length < 30_000_000, "Файл не сформувався");
   const bytes = Uint8Array.from(atob(pdf), (ch) => ch.charCodeAt(0));
   must(new TextDecoder().decode(bytes.slice(0, 5)) === "%PDF-", "Файл не сформувався");
@@ -532,7 +569,7 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
       await exportMonth(u, p.month);
       return { ok: true };
     case "report_data":
-      return await reportData(u, String(p.month ?? ""));
+      return await reportData(u, p);
     case "report_ai": {
       // The client builds the month's numbers from report_data; the AI writes the conclusions from them.
       const facts = p.facts;
@@ -540,7 +577,7 @@ async function handle(u: User, a: string, p: any): Promise<unknown> {
       return { ai: await reportAnalysis(facts) };
     }
     case "report_send":
-      return await reportSend(u, String(p.month ?? ""), p.pdf, String(p.caption ?? ""));
+      return await reportSend(u, String(p.name ?? p.month ?? ""), p.pdf, String(p.caption ?? ""));
 
     case "collabs": {
       const { data } = await db.from("collabs").select("*").order("happened_on", { ascending: false }).limit(200);
