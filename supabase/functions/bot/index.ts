@@ -710,6 +710,8 @@ const ANNOUNCE: Record<string, { who: RegExp; roles?: string[]; set?: string; te
       "Кожен місяць можна завантажити окремо, повторивши кроки 2–7. Якщо кнопки не бачите, закрийте апку й відкрийте знову.",
     ].join("\n"),
   },
+  // A copy for the owner, to see what Katya got (owner 2027-01-02: «відправ в боті ту інструкцію»).
+  "pdf-period-owner": { who: /^(назар|nazar)(?![а-яіїєґa-z])/i, roles: ["admin"], photos: [], text: "" },
   // Answers to the feedback button (owner 2026-12-01: «коли зробиш правки, напиши їм»), after PR #53.
   "feedback-fixed-olya": {
     who: /^(оля|ольга|olya|olha)(?![а-яіїєґa-z])/i, roles: ["loc_admin"],
@@ -741,6 +743,8 @@ const ANNOUNCE: Record<string, { who: RegExp; roles?: string[]; set?: string; te
     ].join("\n"),
   },
 };
+ANNOUNCE["pdf-period-owner"].photos = ANNOUNCE["pdf-period-katya"].photos;
+ANNOUNCE["pdf-period-owner"].text = "Копія інструкції, яку отримала Катя:\n\n" + ANNOUNCE["pdf-period-katya"].text;
 // GET ?feedback_invite=1 (owner 2026-12-01): one message to everyone with access — write your remarks with the button,
 // with the two remarks we have just fixed as examples. Once per person (bot_announcements feedback-invite-<tg_id>); not to the owner.
 const FEEDBACK_INVITE = [
